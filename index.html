@@ -163,7 +163,8 @@ nav.tabs{display:flex;gap:5px;border-bottom:1px solid #dfe5ef;margin-bottom:24px
   #marketPositions .table-wrap:focus-visible { outline-offset: -2px; }
   .holdings-actions { margin: 0; }
   #marketSubtotal { font-size: 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
-  #marketStatus { font-size: 12px; }
+  #marketStatus, #marketStatusTop { font-size: 12px; }
+  #marketStatusTop:empty { display:none; }
   .holding-table { min-width: 1150px; }
   .holding-table th { padding: 14px 12px; }
   .holding-table td { padding: 19px 12px; }
@@ -1319,6 +1320,9 @@ const ledgerMessages=Object.freeze({
   " 项。": " holdings.",
   "有效刷新 ": "Refreshed ",
   " 项，已保存当天快照。": " holdings and saved today’s snapshot.",
+  "已按录入的参考价重新计算。要更新报价和今日收益，请在「账户与行情设置」配置 HTTPS 行情服务。": "Recalculated using the entered prices. To update quotes and daily P/L, configure an HTTPS quote service in Account and quote settings.",
+  "今日收益需要当日行情与上一交易日价格。": "Daily P/L requires today\u2019s quote and the previous trading day\u2019s price.",
+  "较原始收益率变化需要先保存原始快照。": "Save a baseline snapshot to compare returns against it.",
   "未收到新行情，保留已有报价。": "No new quotes received. Existing quotes were kept.",
   "行情刷新失败，已保留现有数据。请检查服务地址及跨域设置。": "Quote refresh failed. Existing data was kept. Check the service URL and cross-origin settings.",
   "请先结束持仓编辑或等待行情刷新完成。": "Finish editing or wait for the quote refresh to complete.",
@@ -1481,6 +1485,7 @@ if (ledgerEnglish) {
 </section>
 <main class="page">
 <header class="top"><div><span class="eyebrow">投资账本 · 线上版</span><h1><a class="site-mark" href="./index.html" aria-label="返回站点介绍"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#201b15"/><path d="M17 46V32l8-6v20zm11 0V24l8-6v28zm11 0V28l8-6v24z" fill="#e4c28b"/></svg></a>投资全景</h1><time id="headerToday" class="datepill"></time> </div><div class="actions"><button id="openCodexHandoff" class="btn" type="button">账本 AI 助手</button><button id="privacyToggle" type="button" class="btn" aria-controls="ledgerData" aria-pressed="false" hidden>隐藏数据</button><button data-private-control id="refreshMarketTop" type="button" class="btn dark">一键刷新</button><span data-private-control id="topRefreshStatus" class="muted" role="status" hidden></span><button data-private-control class="btn" onclick="window.print()">打印 / 保存 PDF</button><button data-private-control class="btn dark" id="exportCsv">导出持仓 CSV</button></div></header>
+<p id="marketStatusTop" class="muted" role="status"></p>
 <p id="privacyNotice" role="status" hidden>投资数据已隐藏</p>
 <div id="ledgerData">
 <nav class="tabs"><a href="#overview">账户总览</a><a href="#accounts">账户核对</a><a href="#details">持仓明细</a><a href="#risk">组合风险</a><a href="#weekly-risk">周风险分析</a><a href="#discipline">投资纪律</a><a href="#reviews">持仓记录</a><a href="#method">统计说明</a></nav>
@@ -1835,7 +1840,7 @@ function onlineRow(asset) {
        cell.title = liveAsset
          ? (index===0 && liveAsset.dailyRate!=null && liveAsset.qty==null ? ledgerT('填写持仓份额后可计算收益金额')
            : liveAsset.dailyRate!=null ? ledgerT('行情日期 ')+liveAsset.quoteDate+ledgerT(' · 较上一交易日')
-           : ledgerT('暂无可比行情'))
+           : ledgerT('今日收益需要当日行情与上一交易日价格。'))
          : prior ? ledgerT('较 ')+prior.date+ledgerT(' 的持仓盈亏变化') : ledgerT('暂无上一期快照');
      });
    }
@@ -1851,6 +1856,7 @@ function onlineRow(asset) {
      const cell=row.cells[13]?.classList.contains('baseline-result') ? row.cells[13] : row.insertCell(13);
      cell.className='num baseline-result';
      cell.dataset.sortValue=change ?? '';
+     cell.title=base===null?ledgerT('较原始收益率变化需要先保存原始快照。'):'';
      cell.textContent=change===null?'—':(change>0?'+':'')+change.toFixed(2)+'%';
      if (change) cell.classList.add(change>0?'pos':'neg');
    }
@@ -1908,7 +1914,7 @@ function onlineRow(asset) {
      number(basis,asset.basis ?? null,x=>money.format(x));
      basis.dataset.sortValue=asset.basis ?? '';
      number(pnl,asset.pnl,x=>money.format(x));
-     number(rate,asset.rate,x=>x.toFixed(2)+'%');
+     number(rate,asset.rate,x=>x.toFixed(2).replace(/^-0\.00$/,'0.00')+'%');
      for (const [cell,result] of [[pnl,asset.pnl],[rate,asset.rate]]) {
        if (result) cell.classList.add(result<0?'neg':'pos');
      }
@@ -2790,6 +2796,9 @@ function onlineRow(asset) {
 (() => {
   const byId = id => document.getElementById(id);
   const status = byId('marketStatus');
+  const topStatus = byId('marketStatusTop');
+  new MutationObserver(()=>{ topStatus.textContent=status.textContent; })
+    .observe(status,{childList:true});
   const button = byId('refreshMarket');
   const topButton = byId('refreshMarketTop');
   const originalTopLabel = topButton.textContent;
@@ -3113,8 +3122,17 @@ function onlineRow(asset) {
   async function refresh(stocksOnly=false) {
     const requestedEndpoint=book.endpoint;
     if (button.disabled) return;
-    if (!book.endpoint) { status.textContent=ledgerT('请在「账户与行情设置」中填写 HTTPS 行情服务。'); return; }
     if (byId('assetsTable').querySelector('.holding-editor')) { status.textContent=ledgerT('请先保存或取消当前行操作。'); return; }
+    if (!requestedEndpoint) {
+      if (!book.holdings.length && !book.cash) {
+        status.textContent=ledgerT('请先录入持仓或现金。');
+        return;
+      }
+      syncHoldings();
+      setRefreshAnimation('updated');
+      status.textContent=ledgerT('已按录入的参考价重新计算。要更新报价和今日收益，请在「账户与行情设置」配置 HTTPS 行情服务。');
+      return;
+    }
     const codes=[...new Set(book.holdings.filter(asset=>asset.qty>0 && asset.code && (!stocksOnly || asset.group==='stocks')).map(asset=>asset.code))];
     if (!codes.length) { status.textContent=ledgerT('请先录入带有效证券代码的持仓。'); return; }
     button.disabled=topButton.disabled=true;
@@ -3385,7 +3403,12 @@ function onlineRow(asset) {
       if (dialog.open) pin.focus();
     }
   });
-  if (entering) lock();
+  if (entering) {
+    let unlocked=false;
+    try { unlocked=Boolean(saved) && sessionStorage.getItem(key)==='open'; } catch {}
+    if (unlocked) close();
+    else lock();
+  }
 })();
 </script>
 <script>
