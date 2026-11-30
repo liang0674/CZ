@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head>
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>投资全景</title><style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>投资全景</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23201b15%22%2F%3E%3Cpath%20d%3D%22M17%2046V32l8-6v20zm11%200V24l8-6v28zm11%200V28l8-6v24z%22%20fill%3D%22%23e4c28b%22%2F%3E%3C%2Fsvg%3E"><style>
 :root {--ink:#182438;--muted:#738096;--border:#e5e9f0;--canvas:#f5f7fb;--card:#ffffff;--brand:#374ea8;--navy:#182644;--loss:#138b74;--profit:#cf5263;--gold:#c6a76e;--shadow:0 18px 55px rgba(21,37,71,.055)}
 * {box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--canvas);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;font-size:14px;line-height:1.6}button,input{font:inherit}button{cursor:pointer}a{color:inherit}
 .page{max-width:1300px;margin:0 auto;padding:34px 30px 65px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;color:#93a2c1;text-transform:uppercase}
@@ -570,6 +570,326 @@ th[aria-sort]:not([aria-sort="none"]) .holding-sort span { opacity: 1; }
   .ai-share input { accent-color:var(--gold); }
   .ai-analysis { white-space:pre-wrap; overflow-wrap:anywhere; padding:8px 0; }
   #codexDesktopLink { text-decoration:none; }
+  #siteIntro { display:none; --intro-nav-height:74px; --intro-gold:#e4c28b; --intro-bg:#080807; --intro-panel:#17130f75;
+    --intro-ink:#f5efe4; --intro-muted:#bcb2a4; --intro-line:#e4c28b21;
+    background:radial-gradient(ellipse 67% 26% at 18% 61%,#18130e 0%,transparent 74%),
+      radial-gradient(ellipse 58% 31% at 87% 80%,#15110e 0%,transparent 73%),var(--intro-bg);
+    color:var(--intro-ink); min-height:100dvh; }
+  html[data-intro] #siteIntro { display:block; }
+  html[data-intro] body > main.page { display:none; }
+  .site-mark { display:inline-flex; width:36px; vertical-align:middle; margin-right:9px; }
+  .site-mark svg { width:100%; height:auto; display:block; }
+
+  .intro-shell { width:min(1520px,calc(100% - clamp(24px,4.8vw,72px))); margin-inline:auto; }
+  .intro-narrow { width:min(1130px,calc(100% - clamp(24px,4.8vw,72px))); margin-inline:auto; }
+  .intro-topbar { position:sticky; z-index:5; top:0; margin-bottom:calc(-1 * var(--intro-nav-height)); background:transparent; transition:background-color .2s ease; }
+  .intro-topbar.is-scrolled { background:#0b0a09cc; -webkit-backdrop-filter:blur(20px) saturate(125%); backdrop-filter:blur(20px) saturate(125%); }
+  .intro-header { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:24px;
+    min-height:var(--intro-nav-height); }
+  .intro-brand { display:inline-flex; align-items:center; gap:9px; color:inherit; text-decoration:none;
+    font-size:17px; font-weight:750; white-space:nowrap; justify-self:start; }
+  .intro-brand .site-mark { width:32px; margin:0; }
+  .intro-nav { display:flex; align-items:center; gap:clamp(14px,2vw,32px); }
+  .intro-nav a { text-decoration:none; color:var(--intro-muted); white-space:nowrap; }
+  .intro-nav a:hover { color:var(--intro-gold); }
+  .intro-header-actions { display:flex; gap:10px; align-items:center; justify-self:end; }
+  .intro-cta { display:inline-flex; align-items:center; justify-content:space-between; gap:22px;
+    padding:11px 16px; min-height:46px; border-radius:7px; border:1px solid var(--intro-gold);
+    background:var(--intro-gold); color:#201b15; text-decoration:none; white-space:nowrap; font-weight:720; }
+  .intro-cta:hover,.intro-cta:focus-visible { background:#f5d9ad; border-color:#f5d9ad; color:#201b15; }
+  .intro-header .intro-cta { min-height:39px; padding:7px 12px; gap:12px; }
+  .intro-language { padding:6px 9px; min-height:36px; border:1px solid var(--intro-line);
+    border-radius:7px; background:transparent; color:var(--intro-ink); }
+
+  .intro-hero { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:end;
+    min-height:100vh; min-height:100dvh; padding-top:var(--intro-nav-height); scroll-margin-top:0;
+    background:#080807; }
+  .intro-ambient { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-2;
+    background:radial-gradient(ellipse at 73% 23%,#2b2115 0%,#120f0a 32%,transparent 65%); }
+  .intro-ambient::before { content:''; position:absolute; inset:-10% -5% 0;
+    background:radial-gradient(ellipse at 68% 34%,#9a733f30,transparent 48%);
+    filter:blur(40px); animation:intro-ambient-drift 20s ease-in-out infinite alternate; }
+  @keyframes intro-ambient-drift {
+    from { transform:translate3d(-5%,2%,0) scale(.94); opacity:.65; }
+    to { transform:translate3d(5%,-3%,0) scale(1.08); opacity:1; }
+  }
+  .intro-hero-visual { position:absolute; inset:5% 0 15%; pointer-events:none; z-index:-1;
+    mask-image:linear-gradient(180deg,transparent,#000 13%,#000 57%,transparent 94%); }
+  .intro-hero-grid { position:absolute; inset:0;
+    background-image:linear-gradient(90deg,#e4c28b13 1px,transparent 1px),
+      linear-gradient(#e4c28b13 1px,transparent 1px);
+    background-size:clamp(33px,4.4vw,71px) clamp(29px,3.4vw,56px);
+    mask-image:radial-gradient(ellipse 61% 59% at 63% 43%,#000 10%,transparent 85%); }
+  .intro-hero-curves { display:block; position:absolute; inset:0; width:100%; height:100%;
+    mask-image:linear-gradient(90deg,transparent,#000 12%,#000 89%,transparent); }
+  .intro-hero-content { display:grid; grid-template-columns:minmax(0,1.28fr) minmax(0,.72fr);
+    align-items:end; gap:24px clamp(24px,5vw,72px); z-index:0;
+    padding-block:28px clamp(42px,7vw,100px); }
+  .intro-hero h1 { margin:0; font-size:clamp(37px,5.4vw,82px); line-height:1.08;
+    letter-spacing:-.047em; font-weight:730; text-align:left; }
+  .intro-hero h1 span { display:block; }
+  .intro-hero h1 span:last-child { color:var(--intro-gold); }
+  .intro-hero-aside { text-align:right; justify-self:end; }
+  .intro-hero-subtitle { max-width:27em; margin:0 0 18px auto; color:#d0c3b0;
+    font-size:clamp(14px,1.35vw,17px); line-height:1.75; }
+  .intro-hero-aside .intro-cta { min-height:48px; border-radius:9px; }
+
+  .intro-section { padding-block:clamp(64px,9vw,120px); scroll-margin-top:74px; }
+  .intro-section + .intro-section { border-top:1px solid var(--intro-line); }
+  .intro-section-title { display:grid; gap:12px; max-width:660px; margin:0 auto clamp(28px,5vw,62px); text-align:center; }
+  .intro-section h2 { font-size:clamp(30px,4.7vw,58px); line-height:1.13; letter-spacing:-.05em; margin:0; }
+  .intro-section p,.intro-foot p { margin:0; color:var(--intro-muted); }
+  .intro-features { display:grid; gap:22px; }
+  .intro-feature { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+    min-height:clamp(330px,35vw,430px); overflow:hidden; background:var(--intro-panel); border:1px solid var(--intro-line); border-radius:13px;
+    -webkit-backdrop-filter:blur(18px) saturate(120%); backdrop-filter:blur(18px) saturate(120%);
+    box-shadow:0 15px 38px #0003,inset 0 1px 0 #f5efe40d; }
+  .intro-feature:nth-child(even) .intro-feature-copy { order:2; }
+  .intro-feature-copy { display:grid; align-content:center; gap:16px; padding:clamp(26px,4.4vw,58px); }
+  .intro-feature h3 { font-size:clamp(22px,2.65vw,36px); letter-spacing:-.035em; margin:0; line-height:1.2; }
+  .intro-feature p { max-width:36em; line-height:1.75; }
+  .intro-feature-visual,.intro-preview { position:relative; margin:0; display:grid; align-content:center;
+    min-width:0; padding:clamp(15px,2.5vw,28px);
+    background:radial-gradient(ellipse at top right,#49321c42,transparent 76%),#16110e65; }
+  .intro-board { min-width:0; overflow:hidden; border:1px solid var(--intro-line); border-radius:10px; background:#0c0a09a6; box-shadow:inset 0 1px 0 #f5efe40b; }
+  .intro-board-top { display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:12px 15px; border-bottom:1px solid var(--intro-line); font-weight:700; }
+  .intro-board-top > span:last-child { font-size:11px; font-weight:500; color:var(--intro-muted); }
+  .intro-board-body { padding:15px; }
+  .intro-board-data { display:flex; align-items:end; justify-content:space-between; gap:12px; }
+  .intro-board-data small { display:block; color:var(--intro-muted); }
+  .intro-board-data strong { display:block; margin-top:2px; font-size:clamp(19px,2.65vw,36px);
+    letter-spacing:-.045em; line-height:1.16; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .intro-board-data .pos { font-size:clamp(15px,1.7vw,22px); }
+  .intro-chart { height:clamp(52px,8vw,104px); position:relative; margin:10px 0 3px; overflow:hidden;
+    background:repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),#e4c28b1b calc(25% - 1px) 25%); }
+  .intro-chart-axis { display:flex; justify-content:space-between; color:var(--intro-muted); font-size:11px; }
+  .intro-preview figcaption { color:var(--intro-muted); margin-top:9px; font-size:12px; }
+  .intro-pipeline { list-style:none; display:grid; gap:9px; margin:0; padding:0; }
+  .intro-pipeline li { border:1px solid var(--intro-line); border-radius:8px; padding:11px 14px; background:#0c0b09a6; }
+  .intro-pipeline li + li::before { content:"↳"; margin-right:10px; color:var(--intro-gold); }
+  .intro-pipeline li:last-child { border-color:#e4c28b65; }
+
+  .intro-feature-meta { display:flex; flex-wrap:wrap; gap:7px; list-style:none; padding:0; margin:3px 0 0; }
+  .intro-feature-meta li { border:1px solid var(--intro-line); border-radius:5px; padding:3px 8px; color:var(--intro-muted); font-size:12px; }
+  .intro-allocation-bar { display:block; height:4px; border-radius:3px; background:#e4c28b20; }
+  .intro-allocation-bar::before { content:''; display:block; height:100%; width:var(--allocation); border-radius:inherit; background:#caa670; }
+  .intro-pipeline li + li::before { content:none; }
+  .intro-pipeline li { padding:12px 15px; }
+  .intro-pipeline strong,.intro-pipeline small { display:block; }
+  .intro-pipeline small { color:var(--intro-muted); margin-top:3px; font-size:12px; }
+  .intro-guide { position:relative; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center;
+    text-align:center; gap:clamp(25px,3.6vw,45px);
+    padding-block:clamp(72px,9vw,132px) calc(clamp(72px,9vw,132px) + clamp(20px,2.4vw,36px) + 16px); padding-inline:clamp(18px,4vw,60px); }
+  .intro-guide .intro-section-title { text-align:center; margin:0; max-width:38em; gap:13px; }
+  .intro-guide .intro-section-title p { color:#c6bba9; }
+  .intro-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    width:min(900px,100%); padding:0; margin:0; list-style:none; counter-reset:intro-step;
+    border:1px solid #e4c28b25; border-radius:15px;
+    background:linear-gradient(125deg,#26201674,#1412108c);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    box-shadow:0 12px 32px #0002,inset 0 1px 0 #f5efe40b; }
+  .intro-steps li { display:grid; align-content:start; justify-items:center; row-gap:8px;
+    counter-increment:intro-step; padding:clamp(20px,3.1vw,37px) clamp(12px,2vw,27px); }
+  .intro-steps li + li { border-left:1px solid #e4c28b20; }
+  .intro-steps li::before { content:counter(intro-step,decimal-leading-zero);
+    display:grid; place-items:center; width:34px; height:28px; margin-bottom:4px;
+    border-radius:5px; background:#e4c28b10; color:var(--intro-gold);
+    font:650 12px/1 ui-monospace,monospace; letter-spacing:.06em; }
+  .intro-steps strong { font-size:17px; line-height:1.3; }
+  .intro-steps p { max-width:21em; line-height:1.65; font-size:13px; }
+  .intro-guide-action .intro-cta { min-height:49px; padding-inline:19px; box-shadow:0 4px 22px #e4c28b22; }
+  @media(max-width:560px) {
+    .intro-steps { max-width:25em; grid-template-columns:1fr; }
+    .intro-steps li { grid-template-columns:34px minmax(0,1fr); grid-template-rows:auto auto; gap:4px 13px;
+      padding:15px 17px; justify-items:start; text-align:left; }
+    .intro-steps li + li { border-left:0; border-top:1px solid #e4c28b20; }
+    .intro-steps li::before { grid-row:1 / 3; align-self:center; margin:0; }
+    .intro-steps strong,.intro-steps p { grid-column:2; }
+  }
+  .intro-closing { background:radial-gradient(ellipse 52% 72% at 50% 100%,#a878401d,transparent 88%); }
+  .intro-foot { display:flex; justify-content:space-between; align-items:center; gap:14px; padding-block:0 22px; font-size:13px; }
+
+  #siteIntro[lang=en] { letter-spacing:.015em; }
+  #siteIntro[lang=en] .intro-hero h1 { letter-spacing:-.025em; line-height:1.08; }
+  #siteIntro[lang=en] :is(.intro-section h2,.intro-feature h3) { letter-spacing:-.018em; }
+  #siteIntro[lang=en] .intro-nav { gap:clamp(18px,2.5vw,38px); }
+  @media(prefers-reduced-motion:reduce) {
+    .intro-ambient::before { animation:none; }
+  }
+  @media(max-width:840px) {
+    .intro-header { grid-template-columns:1fr auto; }
+    .intro-nav { display:none; }
+    .intro-hero-content { grid-template-columns:1fr; }
+    .intro-feature { min-height:320px; }
+    .intro-guide { grid-template-columns:1fr; }
+  }
+  @media(max-width:560px) {
+    #siteIntro { --intro-nav-height:62px; }
+    .intro-header { gap:8px; }
+    .intro-brand { font-size:13px; gap:5px; white-space:normal; line-height:1.2; }
+    .intro-brand .site-mark { width:24px; flex:none; }
+    .intro-header .intro-cta { padding-inline:8px; gap:6px; font-size:12px; }
+    .intro-header-actions { gap:5px; }
+    .intro-language { font-size:12px; padding-inline:6px; }
+    .intro-hero-content { padding-block:24px 34px; gap:18px; }
+    .intro-hero-visual { inset:4% -18% 26% -12%; }
+    .intro-feature { grid-template-columns:1fr; }
+    .intro-feature-visual,.intro-preview { min-height:210px; }
+    .intro-feature:nth-child(even) .intro-feature-copy { order:0; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    [data-intro-motion] { transition:opacity .48s ease, transform .62s cubic-bezier(.22,.61,.36,1); }
+    [data-intro-motion="below"] { opacity:.18; transform:translateY(26px); }
+    [data-intro-motion="above"] { opacity:.18; transform:translateY(-26px); }
+    [data-intro-motion="visible"] { opacity:var(--section-scroll-opacity,1); transform:translateY(var(--section-scroll-offset,0px)); }
+    [data-intro-motion="visible"][data-intro-exit] { transition:none; }
+    [data-intro-motion]:focus-within { opacity:1; transform:none; }
+  }
+  @media (max-height:620px) {
+    .intro-hero-content { padding-block:24px 30px; }
+    .intro-hero h1 { font-size:clamp(32px,5.1vw,66px); }
+    .intro-hero-subtitle { margin-bottom:12px; }
+    .intro-hero-visual { inset-block:4% 22%; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .intro-hero-content[data-intro-motion] {
+      transition:none;
+      opacity:var(--hero-scroll-opacity,1);
+      transform:translateY(var(--hero-scroll-offset,0px));
+    }
+    .intro-hero-content[data-intro-motion]:focus-within { opacity:1; transform:none; }
+    .intro-hero-content[data-intro-motion] > :is(h1,.intro-hero-aside) {
+      transition:opacity .58s ease, transform .78s cubic-bezier(.22,.61,.36,1);
+    }
+    .intro-hero-content[data-intro-motion="visible"] > .intro-hero-aside { transition-delay:85ms; }
+    .intro-hero-content[data-intro-motion="below"]:not(:focus-within) > :is(h1,.intro-hero-aside) {
+      opacity:.12; transform:translateY(42px);
+    }
+    .intro-hero-content[data-intro-motion="above"]:not(:focus-within) > :is(h1,.intro-hero-aside) {
+      opacity:.12; transform:translateY(-38px);
+    }
+  }
+  .intro-allocation-buttons { display:grid; gap:3px; padding:9px 12px; }
+  .intro-allocation-choice { display:grid; align-items:center; grid-template-columns:minmax(5em,1fr) minmax(2em,1fr) auto; gap:10px;
+    text-align:left; border:1px solid transparent; border-radius:7px; color:var(--intro-ink); background:transparent; padding:8px; }
+  .intro-allocation-choice[aria-pressed=true] { background:#e4c28b12; border-color:var(--intro-line); }
+  .intro-allocation-choice strong { color:var(--intro-gold); font-variant-numeric:tabular-nums; }
+  .intro-demo-readout { display:flex; justify-content:space-between; gap:10px; padding:10px 16px;
+    border-top:1px solid var(--intro-line); font-variant-numeric:tabular-nums; }
+  .intro-chart { overflow:visible; }
+  .intro-chart button { position:absolute; z-index:1; left:var(--x); top:var(--y); width:24px; height:24px;
+    border:0; background:transparent; padding:0; border-radius:50%; transform:translate(-50%,-50%); }
+  .intro-chart button::after { content:""; display:block; width:6px; height:6px; margin:auto; border:1px solid var(--intro-gold);
+    border-radius:50%; background:#141310; transition:transform .52s cubic-bezier(.22,.61,.36,1), box-shadow .52s ease, background-color .52s ease; }
+  .intro-chart button[aria-pressed=true]::after { transform:scale(1.4); background:var(--intro-gold); box-shadow:0 0 0 4px #e4c28b2e; }
+  .intro-visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .intro-allocation-choice { transition:background-color .48s ease,border-color .48s ease; }
+  .intro-allocation-choice .intro-allocation-bar::before { opacity:.62; transition:opacity .5s ease; }
+  .intro-allocation-choice[aria-pressed=true] .intro-allocation-bar::before { opacity:1; }
+  .intro-pipeline li { padding:0; transition:border-color .48s ease,background-color .48s ease; }
+  .intro-pipeline li:last-child { border-color:var(--intro-line); }
+  .intro-pipeline li:has([aria-pressed=true]) { border-color:#e4c28b70; background:#e4c28b12; }
+  .intro-pipeline button { width:100%; display:block; text-align:left; padding:10px 14px; color:var(--intro-ink); border:0; border-radius:8px; background:transparent; }
+  @media(prefers-reduced-motion:reduce) {
+    .intro-allocation-choice,.intro-allocation-choice .intro-allocation-bar::before,
+    .intro-chart button::after,.intro-pipeline li { transition:none; }
+  }
+  @property --segment-0 { syntax:"<color>"; inherits:false; initial-value:#c6a36c; }
+  @property --segment-1 { syntax:"<color>"; inherits:false; initial-value:#ab8554; }
+  @property --segment-2 { syntax:"<color>"; inherits:false; initial-value:#84623e; }
+  @property --segment-3 { syntax:"<color>"; inherits:false; initial-value:#65513a; }
+  @media(prefers-reduced-motion:no-preference) {
+    .intro-allocation-donut { transition:--segment-0 .62s ease,--segment-1 .62s ease,--segment-2 .62s ease,--segment-3 .62s ease; }
+  }
+  .intro-allocation-layout { display:grid; grid-template-columns:minmax(104px,.9fr) minmax(105px,1.1fr); gap:12px; align-items:center; padding:17px 14px; }
+  .intro-allocation-donut { aspect-ratio:1; width:100%; max-width:168px; justify-self:center; padding:9%; border-radius:50%;
+    background:conic-gradient(var(--segment-0,#c6a36c) 0% 47.3%,transparent 47.3% 48.4%,var(--segment-1,#ab8554) 48.4% 74.3%,transparent 74.3% 75.4%,var(--segment-2,#84623e) 75.4% 89.3%,transparent 89.3% 90.4%,var(--segment-3,#65513a) 90.4% 99.4%,transparent 99.4%); }
+  .intro-allocation-donut { padding:0; position:relative; }
+  .intro-ring-center { position:absolute; inset:8%; border-radius:50%; background:#15110e;
+    display:grid; align-content:center; justify-items:center; gap:2px; }
+  .intro-ring-center span { font-size:11px; color:var(--intro-muted); }
+  .intro-ring-center strong { font-size:clamp(18px,2.4vw,31px); line-height:1; font-variant-numeric:tabular-nums; }
+  .intro-demo-readout { min-height:42px; align-items:center; color:var(--intro-muted); }
+  .intro-demo-readout strong { color:var(--intro-ink); white-space:nowrap; }
+  .intro-allocation-buttons { padding:0; }
+  .intro-allocation-choice { grid-template-columns:minmax(0,1fr) auto; gap:5px 8px; padding:6px 8px; font-size:12px; }
+  .intro-allocation-choice .intro-allocation-bar { grid-column:1 / -1; grid-row:2; height:3px; }
+  .intro-allocation-choice strong { grid-column:2; grid-row:1; }
+  .intro-chart:has(canvas) { height:clamp(88px,13vw,168px); }
+  .intro-history-canvas { display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .intro-pipeline { grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+  .intro-pipeline li { min-width:0; position:relative; }
+  .intro-pipeline li:not(:first-child)::before { content:''; display:block; background:var(--intro-gold); opacity:.5;
+    width:9px; height:1px; position:absolute; left:-10px; top:31px; margin:0; }
+  .intro-pipeline button { height:100%; min-height:91px; padding:9px 5px; text-align:center; font-size:12px; line-height:1.35; }
+  .intro-pipeline button::before { content:attr(data-step); display:grid; place-items:center; width:25px; height:25px; margin:0 auto 7px;
+    border:1px solid var(--intro-line); border-radius:50%; color:var(--intro-gold); }
+  .intro-pipeline button[aria-pressed=true]::before { background:#e4c28b26; border-color:#e4c28b70; }
+  .intro-pipeline .intro-workflow-description { display:none; }
+  .intro-workflow-result { min-height:4.2em; margin-top:12px; padding:9px 12px;
+    border:1px solid var(--intro-line); border-radius:8px; color:var(--intro-muted); background:#14110e99; font-size:12px; }
+  .intro-feature-visual,.intro-preview { justify-items:stretch; }
+  .intro-board { box-shadow:0 12px 26px #0003,inset 0 1px 0 #f5efe40d; }
+  .intro-board-top > span:last-child { white-space:nowrap; padding:2px 6px; border:1px solid var(--intro-line); border-radius:5px; }
+  .intro-history-guide { position:absolute; z-index:1; pointer-events:none; width:1px;
+    left:var(--point-x,89%); top:var(--point-y,24%); bottom:0;
+    background:linear-gradient(#e4c28b65,#e4c28b14); }
+  @media(prefers-reduced-motion:no-preference) { .intro-history-guide { transition:left .62s cubic-bezier(.22,.61,.36,1),top .62s cubic-bezier(.22,.61,.36,1); } }
+  .intro-chart button { z-index:2; width:30px; height:30px; }
+  .intro-chart-axis { border-top:1px solid var(--intro-line); padding-top:4px; }
+  .intro-workflow-body { padding:13px; }
+  .intro-workflow-result { display:flex; align-items:center; min-height:4.2em; margin-top:10px; }
+  .intro-pipeline li[data-reached]:not(:first-child)::before { opacity:1; box-shadow:0 0 7px #e4c28b50; transition:opacity .4s; }
+  .intro-feature [data-demo-control]:focus-visible { outline:2px solid #e4c28b; outline-offset:2px; }
+  @media(max-width:360px) {
+    .intro-allocation-layout { grid-template-columns:minmax(80px,.85fr) minmax(94px,1.15fr); gap:8px; padding-inline:10px; }
+    .intro-workflow-body { padding:9px; }
+  }
+  .intro-workflow-board .intro-workflow-body { position:relative; isolation:isolate; overflow:hidden; padding:16px 12px 12px;
+    background:radial-gradient(ellipse at 51% 32%,#6c4a2738,transparent 76%),#110f0d; }
+  .intro-workflow-board .intro-pipeline { position:relative; gap:17px; padding:15px 0 17px; }
+  .intro-workflow-board .intro-pipeline::before { content:""; position:absolute; z-index:-1; inset:25% -11% -15%;
+    background:repeating-linear-gradient(90deg,#dcb57716 0 1px,transparent 1px 19px),repeating-linear-gradient(#dcb57716 0 1px,transparent 1px 19px);
+    transform:perspective(240px) rotateX(52deg); mask-image:radial-gradient(ellipse,#000 25%,transparent 76%); }
+  .intro-workflow-board .intro-pipeline li { background:none; border:0; }
+  .intro-workflow-board .intro-pipeline li:not(:first-child)::before { width:19px; left:-18px; top:45px; height:2px; opacity:.35;
+    background:linear-gradient(90deg,transparent,#e4c28b,#fff0ca,#e4c28b,transparent) left center / 210% 100%;
+    transition:opacity .55s ease,box-shadow .55s ease; }
+  .intro-workflow-board .intro-pipeline li[data-reached]:not(:first-child)::before { opacity:1; box-shadow:0 0 10px #e4c28b75;
+    animation:workflow-data-flow 1.9s linear infinite; }
+  @keyframes workflow-data-flow { to { background-position:210% center; } }
+  .intro-workflow-board .intro-pipeline button { position:relative; min-height:102px; border:1px solid #96734d60; border-radius:9px;
+    background:linear-gradient(145deg,#51402a88,#1b1713e8 65%); backdrop-filter:blur(8px);
+    box-shadow:0 6px 0 #0a0908,0 7px 0 #5d452c,0 13px 18px #0006,inset 0 1px 0 #e4c28b35;
+    transition:transform .65s cubic-bezier(.22,.61,.36,1),box-shadow .65s ease,border-color .55s ease; }
+  .intro-workflow-board .intro-pipeline button::before { content:"↔"; width:27px; height:21px; border-radius:4px;
+    border:1px solid #e4c28b80; background:linear-gradient(150deg,#e4c28b2e,#e4c28b0c); color:#f5d9ad;
+    transform:skewY(-12deg); box-shadow:3px 3px 0 #090705,4px 4px 0 #805c37,0 0 15px #dcb57727;
+    transition:background-color .55s ease,box-shadow .55s ease; }
+  .intro-workflow-board .intro-pipeline button[data-step="2"]::before { content:"✦"; width:21px; }
+  .intro-workflow-board .intro-pipeline button[data-step="3"]::before { content:"✓"; border-radius:50%; width:25px; }
+  .intro-workflow-board .intro-pipeline button[aria-pressed=true] { transform:translateY(-6px); border-color:#e4c28bc4;
+    box-shadow:0 11px 0 #161009,0 12px 0 #937043,0 16px 20px #0008,inset 0 1px 0 #f5efe45c; }
+  .intro-workflow-board .intro-pipeline button[aria-pressed=true]::before { background:#e4c28b6e; box-shadow:3px 3px 0 #382815,4px 4px 0 #ac8150,0 0 18px #e4c28b66; }
+  @media(prefers-reduced-motion:reduce) {
+    .intro-workflow-board .intro-pipeline li[data-reached]:not(:first-child)::before { animation:none; }
+    .intro-workflow-board .intro-pipeline button,.intro-workflow-board .intro-pipeline button::before { transition:none; }
+  }
+  #intro-features[data-feature-focus] .intro-feature { opacity:.3; }
+  #intro-features[data-feature-focus] .intro-feature.is-current { opacity:1; }
+  @media(prefers-reduced-motion:no-preference) {
+    #intro-features[data-feature-focus] .intro-feature { transition:opacity .55s ease; }
+  }
+  .intro-features-en { display:none; }
+  #siteIntro[lang=en] .intro-features-zh { display:none; }
+  #siteIntro[lang=en] .intro-features-en { display:block; }
+  #siteIntro[lang=en] .intro-features-en > span { display:inline-block; white-space:nowrap; }
+  #siteIntro[lang=en] #intro-features > .intro-section-title { max-width:850px; }
+  #siteIntro[lang=en] #introFeaturesTitle { font-size:clamp(26px,4.3vw,54px); line-height:1.18; }
+  @media(max-width:520px) {
+    #siteIntro[lang=en] .intro-features-en > span { display:block; }
+  }
 </style>
 <script>
 try {
@@ -577,9 +897,585 @@ try {
     document.documentElement.dataset.privacy = 'hidden';
   }
 } catch {}
+</script><script>
+if (!new URLSearchParams(location.search).has('app') && (!location.hash || location.hash.startsWith('#intro-'))) document.documentElement.dataset.intro='';
+else document.documentElement.classList.add('portfolio-locked');
+</script><script>
+const portfolioLanguageKey='portfolio-intro-language';
+const ledgerEnglish=(()=>{
+  if (document.documentElement.hasAttribute('data-intro')) return false;
+  const requested=new URLSearchParams(location.search).get('lang');
+  if (requested==='en' || requested==='zh') return requested==='en';
+  try { return localStorage.getItem(portfolioLanguageKey)==='en'; } catch { return false; }
+})();
+const ledgerMessages=Object.freeze({
+  "投资账本 · 线上版": "Investment ledger",
+  "返回站点介绍": "Back to introduction",
+  "投资全景": "Portfolio Panorama",
+  "账本 AI 助手": "Ledger AI assistant",
+  "隐藏数据": "Hide data",
+  "显示数据": "Show data",
+  "一键刷新": "Refresh all",
+  "打印 / 保存 PDF": "Print / Save PDF",
+  "导出持仓 CSV": "Export holdings CSV",
+  "投资数据已隐藏": "Financial data is hidden",
+  "账户总览": "Account overview",
+  "账户核对": "Account reconciliation",
+  "持仓明细": "Holdings",
+  "组合风险": "Portfolio risk",
+  "周风险分析": "Weekly risk analysis",
+  "投资纪律": "Investment rules",
+  "持仓记录": "Holding notes",
+  "统计说明": "Methodology",
+  "投资提醒": "Investment reminders",
+  "编辑": "Edit",
+  "“如果现在手里是现金，这支票还愿意买入吗？若不愿意，就别因亏损和不甘心而继续持有。”": "“If you had cash today, would you buy this stock? If you wouldn’t, don’t hold it just because you’re down or reluctant to sell.”",
+  "“决定退出，就坚决执行，不留底仓、不贪高点。宁可卖飞少赚，不让犹豫变亏损。”": "“Once you decide to exit, follow through. Sell the full position and don’t chase the top. Missing some upside is better than hesitating into a loss.”",
+  "第一条提醒": "First reminder",
+  "第二条提醒": "Second reminder",
+  "保存": "Save",
+  "取消": "Cancel",
+  "投资账户总资产": "Total investment account value",
+  "暂无持仓": "No holdings yet",
+  "今日收益": "Daily P/L",
+  "待更新": "Pending",
+  "等待今日行情记录": "Waiting for today’s quotes",
+  "今日收益率": "Daily return",
+  "估算账户净差额": "Estimated account net change",
+  "账户累计收益率": "Cumulative account return",
+  "较原始快照收益率变化": "Return change vs. baseline",
+  "当前累计收益率减去原始累计收益率": "Current cumulative return minus baseline cumulative return",
+  "持仓市值": "Holdings value",
+  "证券可用现金": "Available brokerage cash",
+  "估算投入 / 持仓成本": "Estimated capital / Cost basis",
+  "持仓分类": "Asset classes",
+  "股票": "Stocks",
+  "持仓盈亏 ·": "Holding P/L ·",
+  "直接黄金": "Direct gold exposure",
+  "非黄金基金": "Non-gold funds",
+  "资产构成与盈亏图表": "Allocation and P/L",
+  "当前资产构成": "Current allocation",
+  "资产占比": "Portfolio weight",
+  "股票持仓": "Stock holdings",
+  "黄金积存金": "Gold accumulation",
+  "黄金基金": "Gold funds",
+  "其他基金": "Other funds",
+  "证券现金": "Brokerage cash",
+  "盈亏与账户差额": "P/L and account net change",
+  "黄金持仓盈亏": "Gold holding P/L",
+  "其他基金持仓盈亏": "Other fund holding P/L",
+  "证券账户净差额": "Brokerage account net change",
+  "账户级核对": "Account reconciliation",
+  "三个独立账户：证券账户、基金账户、积存金账户。证券现金已包含在证券账户内。": "Three separate accounts: brokerage, funds and gold accumulation. Brokerage cash is included in the brokerage account.",
+  "账户": "Account",
+  "投入 / 估算成本": "Capital / Estimated cost",
+  "当前市值": "Current value",
+  "账户盈亏": "Account P/L",
+  "收益率": "Return",
+  "证券账户": "Brokerage account",
+  "基金账户": "Fund account",
+  "积存金账户": "Gold accumulation account",
+  "合计": "Total",
+  "成交记录与证券现金流水": "Trades and brokerage cash activity",
+  "每日持仓盈亏曲线": "Daily holding P/L",
+  "每日持仓盈亏趋势": "Daily holding P/L trend",
+  "录入持仓后，可按日期查看历史快照。": "Add holdings to view historical snapshots by date.",
+  "全部": "All",
+  "黄金": "Gold",
+  "现金": "Cash",
+  "搜索资产或账户名称": "Search assets or accounts",
+  "数据视图": "View",
+  "动态持仓": "Current holdings",
+  "原始快照": "Baseline snapshot",
+  "数据日期": "Data date",
+  "清除日期": "Clear date",
+  "刷新行情": "Refresh quotes",
+  "操作": "Manage",
+  "新增持仓": "Add holding",
+  "保存今日快照": "Save today’s snapshot",
+  "显示列设置": "Visible columns",
+  "保存设置": "Save settings",
+  "可横向滚动查看成本、盈亏和行情日期": "Scroll horizontally to view cost, P/L and quote dates",
+  "持仓明细表": "Holdings table",
+  "资产名称 / 账户": "Asset / Account",
+  "分类": "Category",
+  "持有数量": "Quantity",
+  "参考现价": "Reference price",
+  "参考成本价": "Reference unit cost",
+  "持仓总成本": "Total cost basis",
+  "持有盈亏": "Holding P/L",
+  "来源 / 说明": "Source / Notes",
+  "较原始收益率变化": "Return change vs. baseline",
+  "没有匹配的资产记录": "No matching holdings",
+  "持仓成本为本地录入及成交更新后的账面成本。行情列标明价格来源及日期。": "Cost basis reflects local entries and recorded trades. Quote columns show the source and date.",
+  "账户与行情设置": "Account and quote settings",
+  "证券累计投入（元）": "Total brokerage capital (CNY)",
+  "留空时使用持仓成本与现金": "Uses cost basis and cash if blank",
+  "HTTPS 行情服务地址": "HTTPS quote service URL",
+  "未配置时可手动维护价格": "Prices can be entered manually",
+  "证券累计投入用于账户核对。配置行情服务后，页面打开且可见时，股票在工作日的盘中时段每 60 秒刷新。查询仅发送证券代码。": "Brokerage capital is used for reconciliation. Once a quote service is configured, stocks refresh every 60 seconds during weekday trading hours while the page is visible. Requests send security codes only.",
+  "资产名称": "Asset name",
+  "类别": "Category",
+  "黄金联接基金": "Gold ETF feeder fund",
+  "积存金": "Gold accumulation",
+  "行情代码": "Quote symbol",
+  "股票带 sh 或 sz，基金填六位代码": "Prefix stocks with sh or sz. Use six digits for funds.",
+  "参考价 / 单位净值": "Reference price / NAV",
+  "保存持仓": "Save holding",
+  "删除持仓": "Delete holding",
+  "组合风险总览": "Portfolio risk overview",
+  "本地持仓。": "Locally recorded holdings.",
+  "占比以含现金总资产为分母。": "Weights are based on total assets including cash.",
+  "单只风险资产提醒 ≥ %": "Single-asset alert ≥ %",
+  "直接黄金提醒 ≥ %": "Direct gold alert ≥ %",
+  "现金比例提醒 < %": "Cash allocation alert < %",
+  "保存风险阈值": "Save risk thresholds",
+  "账户历史与回撤": "Account history and drawdown",
+  "联网成功刷新行情后，自动保存当天的账户总资产与逐项持仓快照；同一天只保存最后一次有效刷新。也可手工补录总资产。至少三期才显示最大回撤，资金流动会影响账户价值变化。": "The last successful quote refresh of each day saves account value and individual holdings. You can also enter total assets manually. Maximum drawdown requires three snapshots. Cash flows affect changes in account value.",
+  "快照日期": "Snapshot date",
+  "含现金总资产（元）": "Total assets including cash (CNY)",
+  "新增历史快照": "Add historical snapshot",
+  "每日持仓历史": "Daily holdings history",
+  "日期": "Date",
+  "资产": "Asset",
+  "数量": "Quantity",
+  "参考价格": "Reference price",
+  "市值": "Market value",
+  "持仓成本": "Cost basis",
+  "持仓盈亏": "Holding P/L",
+  "行情日期 / 来源": "Quote date / Source",
+  "成功刷新行情后会从今天开始累计。": "Daily history starts after a successful quote refresh.",
+  "导出 JSON": "Export JSON",
+  "导入 JSON": "Import JSON",
+  "记录保存在当前浏览器，JSON 备份可用于迁移。": "Records are saved in this browser. Use a JSON backup to move them.",
+  "按当前持仓估值重算": "Calculated from current holding values",
+  "直接黄金占比": "Direct gold weight",
+  "积存金及黄金联接基金": "Gold accumulation and gold ETF feeder funds",
+  "直接黄金与前两大股票占比": "Weight of direct gold and the two largest stocks",
+  "按股票市值选择前两大持仓": "Stock positions ranked by market value",
+  "账户可用现金": "Available cash",
+  "证券账户现金": "Brokerage account cash",
+  "压力测试": "Stress test",
+  "假设其他资产价格不变": "Assumes other asset prices stay constant",
+  "假设情景": "Scenario",
+  "账户变动": "Account value change",
+  "占总资产": "Share of total assets",
+  "直接黄金跌 10%": "Direct gold falls 10%",
+  "前两大股票各跌 20%": "The two largest stocks each fall 20%",
+  "上述情景同时发生": "Both scenarios occur",
+  "黄金超过总资产 25% 的金额：": "Gold exposure above 25% of total assets:",
+  "持仓收益率达到 +5% 时启动正式评估。基本面恶化或风险严重集中可提前评估。": "Review a stock when its holding return reaches +5%. Review sooner if fundamentals deteriorate or concentration becomes excessive.",
+  "亏损收窄至 5% 以内时评估退出条件，回本时再次评估。长期跑输基准、经理或策略变化可提前评估。回本由人工判断是否操作。": "Review exit conditions when the loss narrows to within 5%, and review again at break-even. Persistent benchmark underperformance or changes in manager or strategy may warrant an earlier review. Any trade is your decision.",
+  "按长期配置计划，定期复核黄金周期与配置占比。积存金及黄金 ETF 联接基金沿用黄金纪律。": "Periodically review the gold cycle and allocation against your long-term plan. This applies to gold accumulation and gold ETF feeder funds.",
+  "展开资产即可添加或查看记录。": "Expand a holding to add or view notes.",
+  "资产分类": "Asset class",
+  "计算口径与数据说明": "Calculation methodology and data",
+  "总资产与账户投入": "Total assets and account capital",
+  "总资产包含证券可用现金。证券账户可单独录入累计投入；留空时以股票账面成本和现金估算。": "Total assets include available brokerage cash. Brokerage capital can be entered separately. If left blank, it is estimated from stock cost basis and cash.",
+  "按已发布行情与前值估算，表格逐项标注日期。今日股票行情可用时先显示股票，其他资产今日行情齐全后更新合计。": "Daily P/L compares published quotes with their previous values. The table shows each quote date. Stocks appear first when available, and the total updates once all other quotes for today arrive.",
+  "历史快照": "Historical snapshots",
+  "每个日期保留最后保存的快照。首次保存的日期作为原始快照；转入、转出或成交会影响数据之间的可比性。": "The last saved snapshot for each day is kept. The first saved date is the baseline. Transfers and trades affect comparability.",
+  "本地记录": "Local records",
+  "账本只写入当前浏览器。换设备前可导出 JSON，行情服务只接收证券代码。": "The ledger is stored in this browser. Export JSON before switching devices. The quote service only receives security codes.",
+  "投资全景 · 本地账本": "Portfolio Panorama · Local ledger",
+  "页面已锁定": "Ledger locked",
+  "密码": "Password",
+  "新密码（3–5 位字母或数字）": "New password (3–5 letters or digits)",
+  "继续": "Continue",
+  "取消设置": "Cancel setup",
+  "在 Codex 处理数据，在这里核对和查看。": "Work on your data in Codex, then review it here.",
+  "关闭": "Close",
+  "本地项目": "Local project",
+  "正在读取连接…": "Checking connection…",
+  "保存在哪里：": "Storage location",
+  "新建时，在你选的存放位置下创建「投资全景项目」文件夹。添加已有项目时，使用你选中的文件夹。": "A new project creates a folder named “投资全景项目” inside your chosen location. For an existing project, the folder you select is used.",
+  "里面存什么：": "What’s stored",
+  "数据格式说明、连接验证文件、任务清单和 Codex 返回的分析或变更结果。勾选快照后，还会保存本次任务的持仓、现金和累计投入。": "The folder holds the data format guide, connection verification file, task manifest and Codex analysis or changes. If you include a snapshot, it also stores the holdings, cash and capital for this task.",
+  "正式账本和历史记录保存在当前浏览器。请把本地项目和 GitHub 发布目录分开存放。": "Your ledger and history are stored in this browser. Keep the local project separate from the GitHub publishing folder.",
+  "新建项目": "Create project",
+  "添加已有项目": "Add existing project",
+  "恢复文件夹授权": "Restore folder access",
+  "本地项目完整路径": "Full local project path",
+  "/Users/你的用户名/投资全景项目": "/Users/your-name/投资全景项目",
+  "准备目录验证": "Prepare folder verification",
+  "交给 Codex": "Hand off to Codex",
+  "同时将当前持仓、现金和投入写入所选本地项目": "Include current holdings, cash and capital in the selected local project",
+  "分析现有账本或更新持仓时可勾选。快照保留在该本机目录，请选择自己控制的文件夹。": "Include this snapshot when analyzing the ledger or updating holdings. The snapshot stays in the local folder you select.",
+  "准备新任务": "Prepare new task",
+  "打开桌面 Codex": "Open Codex desktop",
+  "Codex 返回结果": "Codex results",
+  "确认写入本地账本": "Confirm ledger update",
+  "已保存": "Saved",
+  "浏览器无法保存设置": "The browser could not save settings",
+  "来源待更新": "Source pending",
+  "填写持仓份额后可计算收益金额": "Enter the quantity to calculate P/L",
+  "行情日期 ": "Quote date ",
+  " · 较上一交易日": " · vs. previous trading day",
+  "暂无可比行情": "No comparable quote",
+  "较 ": "Change since ",
+  " 的持仓盈亏变化": " in holding P/L",
+  "暂无上一期快照": "No previous snapshot",
+  "查看 ": "Viewing ",
+  " 保存的持仓快照。表格中的数据日期为各项行情日期。": " holdings snapshot. The data date column shows each holding’s quote date.",
+  "该日期仅显示已有快照。点「清除日期」返回当前视图。": "No snapshot for this date. Select Clear date to return to current holdings.",
+  "点「操作」可登记买卖、维护参考价和编辑现金。按日期可查看已保存快照。": "Select Manage to record trades, set reference prices or edit cash. Pick a date to view saved snapshots.",
+  "证券账户可用现金（元）": "Available brokerage cash (CNY)",
+  "证券账户可用现金": "Available brokerage cash",
+  "无法保存现金余额，请重试。": "Could not save the cash balance. Try again.",
+  "放弃现金余额修改？": "Discard changes to the cash balance?",
+  "成交股数（100 股一手）": "Shares traded (lots of 100)",
+  "成交克数": "Grams traded",
+  "每股成交价（元）": "Trade price per share (CNY)",
+  "确认单位净值（元）": "Confirmed unit NAV (CNY)",
+  "成交金额（元）": "Trade amount (CNY)",
+  "交易费用（元，可选）": "Trading fees (CNY, optional)",
+  "保存成交": "Save trade",
+  "请核对持仓成本、成交数量和成交金额。": "Check the cost basis, trade quantity and amount.",
+  "买入": "Buy",
+  "卖出": "Sell",
+  "无法保存成交，请重试。": "Could not save the trade. Try again.",
+  "放弃这笔成交录入？": "Discard this trade?",
+  "编辑资料": "Edit details",
+  "结束编辑": "Done",
+  "取消这行尚未保存的修改？": "Discard unsaved changes to this holding?",
+  "清空持仓": "Clear position",
+  "将「": "Set the quantity of “",
+  "」的动态持仓数量设为 0？": "” to zero?",
+  "当前市值元": "Current value (CNY)",
+  "持仓盈亏元": "Holding P/L (CNY)",
+  "持仓盈亏率百分比": "Holding return (%)",
+  "数据来源": "Data source",
+  "备注": "Notes",
+  "个人投资持仓明细_": "holdings_",
+  "个人投资持仓明细_动态.csv": "holdings_current.csv",
+  "个人投资持仓明细_原始快照.csv": "holdings_baseline.csv",
+  "定期评估": "Regular review",
+  "周度市场观察": "Weekly market notes",
+  "季度基本面更新": "Quarterly fundamentals update",
+  "实际加仓": "Position increased",
+  "实际减仓": "Position reduced",
+  "实际退出": "Position closed",
+  "无": "None",
+  "基本面恶化": "Deteriorating fundamentals",
+  "风险严重集中": "Excessive concentration",
+  "长期跑输基准": "Persistent benchmark underperformance",
+  "经理或策略变化": "Manager or strategy change",
+  "黄金周期或配置变化": "Gold cycle or allocation change",
+  "其他": "Other",
+  "备份格式无效": "Invalid backup format",
+  "风险阈值无效": "Invalid risk thresholds",
+  "评估记录无效": "Invalid review record",
+  "历史快照无效": "Invalid historical snapshot",
+  "每日持仓历史无效": "Invalid daily holdings history",
+  "每日持仓历史项目无效": "Invalid daily holding in history",
+  "无法读取本地记录。新记录可通过 JSON 导出保存。": "Could not read local records. Export new records as JSON to keep a copy.",
+  " 浏览器未能持久保存，请导出 JSON 备份。": " The browser could not save permanently. Export a JSON backup.",
+  "黄金持仓总盈亏": "Total gold holding P/L",
+  "含积存金及黄金 ETF 联接基金": "Includes gold accumulation and gold ETF feeder funds",
+  "已知金额小计，部分成本待补录": "Subtotal for holdings with a known cost basis",
+  "股票持仓浮动盈亏": "Unrealized stock P/L",
+  "已知持仓盈亏小计": "Subtotal of known holding P/L",
+  "按总览数据汇总": "Based on the account overview",
+  "基金持仓浮动盈亏": "Unrealized fund P/L",
+  "已知持仓盈亏小计（含黄金基金）": "Subtotal of known P/L, including gold funds",
+  "含黄金 ETF 联接基金": "Includes gold ETF feeder funds",
+  "单只风险资产集中 · ": "Concentrated positions · ",
+  "单只风险资产均低于所设提醒阈值。": "All individual risk assets are below the alert threshold.",
+  "直接黄金 ": "Direct gold ",
+  "（积存金及黄金 ETF 联接基金）。": " (gold accumulation and gold ETF feeder funds).",
+  " 已达到黄金集中度提醒阈值。": " The gold concentration alert threshold has been reached.",
+  "行业与主题可能重叠，可结合基金底层持仓复核。": "Industries and themes may overlap. Check the funds’ underlying holdings.",
+  "现金占 ": "Cash is ",
+  "，低于所设现金比例阈值。": ", below the cash allocation threshold.",
+  "，达到所设现金比例阈值。": ", meeting the cash allocation threshold.",
+  "达到 +5%，启动正式评估": "Reached +5%: start a formal review",
+  "暂无可靠收益率，待人工评估": "No reliable return available: manual review pending",
+  "可提前评估": "Early review available",
+  "已回本，复核退出条件": "At break-even: reassess exit conditions",
+  "亏损在 5% 以内，启动退出评估": "Loss within 5%: review exit conditions",
+  " · 人工标记周期或配置变化": " · Cycle or allocation change flagged manually",
+  "当前可用持仓收益率暂无股票评估提醒。": "No stock review alerts based on available returns.",
+  "当前可用持仓收益率暂无非黄金基金提醒。": "No non-gold fund alerts based on available returns.",
+  "，达到配置复核阈值。": ", reaching the allocation review threshold.",
+  "当前配置低于提醒阈值。": "Current allocation is below the alert threshold.",
+  " · 原始快照": " · Baseline snapshot",
+  " · 持仓快照": " · Holdings snapshot",
+  " · 总资产记录": " · Account value record",
+  "已录入 ": "Saved ",
+  " 期 · 历史最高账户价值 ": " snapshots · Peak account value ",
+  " · 最大回撤 ": " · Maximum drawdown ",
+  "暂无足够历史数据": "Insufficient history",
+  "日期待更新": "Date pending",
+  "暂无可比数据": "No comparable data",
+  " 较 ": " vs. ",
+  "至少两天的刷新记录才显示趋势。": "The trend appears after quote refreshes on at least two dates.",
+  " · 持仓盈亏变化 ": " · Change in holding P/L ",
+  " · 按已知成本汇总，交易也会影响变化。": " · Uses known cost basis. Trades also affect changes.",
+  "\n账户累计收益率 ": "\nCumulative account return ",
+  "\n当期变化 ": "\nChange in period ",
+  "\n今日证券涨跌 ": "\nDaily security price change ",
+  "手动录入": "Manual entry",
+  "今日行情与持仓快照已保存。": "Today’s quotes and holdings snapshot are saved.",
+  "风险阈值已更新。": "Risk thresholds updated.",
+  "风险阈值已更新。请导出备份以保留变更。": "Risk thresholds updated. Export a backup to keep the changes.",
+  "历史快照已添加。": "Historical snapshot added.",
+  "历史快照已添加。请导出备份以保留变更。": "Historical snapshot added. Export a backup to keep it.",
+  "。每个日期只保留一条快照。": ". Only one snapshot is kept per day.",
+  "暂无可靠持仓收益率": "No reliable holding return",
+  "持仓收益率 ": "Holding return ",
+  "市值 ": "Market value ",
+  " · 占比 ": " · Weight ",
+  "记录日期": "Note date",
+  "记录": "Note",
+  "写下你的观察、操作或想法": "Write down your observations, actions or thoughts",
+  "保存为新记录": "Save new note",
+  "新建记录": "New note",
+  "保存修改": "Save changes",
+  "最近记录 · ": "Latest note · ",
+  "暂无记录": "No notes yet",
+  "历史记录 · ": "History · ",
+  "观察方向": "Review focus",
+  "下次复核": "Next review",
+  "评估事由": "Review trigger",
+  "基本面或市场变化": "Fundamental or market changes",
+  "持有逻辑": "Holding rationale",
+  "决定理由": "Decision rationale",
+  "编辑此记录": "Edit this note",
+  "请填写记录内容。": "Enter a note.",
+  "请核对记录日期和分析字段。": "Check the note date and analysis fields.",
+  "持仓记录已保存。": "Holding note saved.",
+  "记录已保存。": "Note saved.",
+  "记录暂存于本页，请导出 JSON。": "The note is only available on this page. Export a JSON copy.",
+  "投资全景账本备份_": "portfolio_backup_",
+  "备份文件过大": "Backup file is too large",
+  "导入会替换当前持仓、现金及成交记录。历史快照和记录将按日期合并。确认导入？": "Importing replaces current holdings, cash and trades. Historical snapshots and records are merged by date. Continue?",
+  "备份已合并，风险阈值使用备份设置。": "Backup merged. Risk thresholds use the imported settings.",
+  "保留本地版本的冲突项 ": "Kept existing local data for ",
+  " 条。": " conflicting records.",
+  "导入失败 · ": "Import failed · ",
+  "动态行情与本地录入。": "Live quotes and local entries.",
+  "按本地录入估值。": "Valued using local entries.",
+  "待补录成本": "Cost basis pending",
+  "动态估值 · 含现金 · ": "Dynamic valuation · Includes cash · ",
+  " 项使用录入值": " using manually entered values",
+  "本地录入估值 · 含现金": "Local valuation · Includes cash",
+  "股票、基金及黄金按当日报价估算，现金不计入。": "Estimated using today’s quotes for stocks, funds and gold, excluding cash.",
+  "暂按股票估算（": "Stock-only estimate (",
+  " 项）。": " holdings).",
+  "等待当日可比股票行情。": "Waiting for comparable stock quotes for today.",
+  "补齐持仓份额或克数、且当日行情齐全后更新合计。": " The total updates once quantities and all of today’s quotes are available.",
+  "当日行情齐全后刷新更新合计。": " Refresh after all quotes for today are available to update the total.",
+  "（已知金额小计）": " (known amounts only)",
+  "直接黄金占账户 ": "Direct gold accounts for ",
+  "条形长度按已知金额的绝对值占比绘制": "Bar lengths show each known amount’s share of the absolute total",
+  "证券账户差额 = 股票市值 + 可用现金 − 估算投入。": "Brokerage net change = stock value + available cash − estimated capital.",
+  "含股票 ": "Includes stocks of ",
+  " 与现金 ": " and cash of ",
+  "积存金按参考价估值": "Gold accumulation valued at the reference price",
+  "证券账户盈亏以累计投入或持仓成本与现金估算。": "Brokerage P/L uses total contributed capital, or cost basis and cash when capital is unavailable.",
+  "行情服务地址须使用 HTTPS，且不能含凭据或参数。": "The quote service URL must use HTTPS and contain no credentials or parameters.",
+  "账本格式无效。": "Invalid ledger format.",
+  "持仓格式无效或名称重复。": "Invalid holding or duplicate asset name.",
+  "行情服务": "Quote service",
+  "成交记录格式无效。": "Invalid trade record format.",
+  "无法读取本地账本。请先导入有效备份。": "Could not read the local ledger. Import a valid backup.",
+  "原账本无法读取，请先导入备份。": "Could not read the existing ledger. Import a backup first.",
+  "手动录入 / 成交流水": "Manual entry / Trades",
+  "待录入": "Awaiting entry",
+  "股": "shares",
+  "克": "g",
+  "份": "units",
+  " · 现金 ": " · Cash ",
+  " · 余额 ": " · Balance ",
+  "暂无成交记录": "No trades yet",
+  "缓存": "Cached",
+  " 项持仓 · 现金可手动更新": " holdings · Cash can be updated manually",
+  "持仓已变化，请重新打开操作。": "The holding changed. Reopen its controls.",
+  "可用现金不足，请先核对证券账户现金。": "Insufficient cash. Check the brokerage cash balance.",
+  "成交与当天快照已保存。": "Trade and daily snapshot saved.",
+  "正在核对证券代码…": "Checking security code…",
+  "资产名称已按行情代码校正。": "Asset name verified against the quote symbol.",
+  "暂时无法核对代码，可手动填写名称。": "Could not verify the quote symbol. You can enter the name manually.",
+  "请等待行情刷新结束。": "Wait for the quote refresh to finish.",
+  "请先保存或取消当前行操作。": "Save or cancel the current holding edit first.",
+  "编辑持仓资料": "Edit holding",
+  "从当前账本删除这项持仓？请用卖出功能登记实际成交。": "Delete this holding from the current ledger? Use Sell to record an actual trade.",
+  "当前持仓已删除，历史快照仍保留。": "Holding deleted. Historical snapshots are preserved.",
+  "持仓资料已保存。": "Holding saved.",
+  "请先录入持仓或现金。": "Add holdings or cash first.",
+  "今日快照已保存。": "Today’s snapshot is saved.",
+  "设置已保存在当前浏览器。": "Settings saved in this browser.",
+  "请在「账户与行情设置」中填写 HTTPS 行情服务。": "Enter an HTTPS quote service URL in Account and quote settings.",
+  "请先录入带有效证券代码的持仓。": "Add a holding with a valid security code first.",
+  "刷新中…": "Refreshing…",
+  "正在更新股票报价…": "Updating stock quotes…",
+  "正在读取行情…": "Fetching quotes…",
+  "股票报价已刷新 ": "Updated stock quotes for ",
+  " 项。": " holdings.",
+  "有效刷新 ": "Refreshed ",
+  " 项，已保存当天快照。": " holdings and saved today’s snapshot.",
+  "未收到新行情，保留已有报价。": "No new quotes received. Existing quotes were kept.",
+  "行情刷新失败，已保留现有数据。请检查服务地址及跨域设置。": "Quote refresh failed. Existing data was kept. Check the service URL and cross-origin settings.",
+  "请先结束持仓编辑或等待行情刷新完成。": "Finish editing or wait for the quote refresh to complete.",
+  "账本已变化，请重新生成预览。若在其他标签页修改过，请先刷新页面。": "The ledger changed. Generate a new preview. If the change was made in another tab, reload this page first.",
+  "此任务已入账。": "This task has already been applied.",
+  "北京时间 · ": "Beijing time · ",
+  "锁屏": "Lock",
+  "快捷键：Option + Q（Windows：Alt + Q）": "Shortcut: Option + Q (Windows: Alt + Q)",
+  "修改密码": "Change password",
+  "解锁投资账本": "Unlock ledger",
+  "设置账本密码": "Set ledger password",
+  "输入原密码": "Enter current password",
+  "输入密码": "Enter password",
+  "设置 3–5 位字母或数字": "Choose 3–5 letters or digits",
+  "设置密码并进入": "Set password and open ledger",
+  "保存新密码": "Save new password",
+  "设置并锁定": "Set password and lock",
+  "返回首页": "Back to introduction",
+  "密码不正确，请重试。": "Incorrect password. Try again.",
+  "当前浏览器无法验证密码。": "This browser could not verify the password.",
+  "原密码不正确，请重试。": "Current password is incorrect. Try again.",
+  "密码已设置。": "Password set.",
+  "当前浏览器无法保存或验证密码。": "This browser could not save or verify the password.",
+  "请填写两条投资提醒。": "Enter both investment reminders.",
+  "已保存到当前浏览器。": "Saved in this browser.",
+  "当前浏览器无法保存，请重试。": "This browser could not save your changes. Try again.",
+  "结果文件过大。": "The result file is too large.",
+  "尚未连接项目": "No project connected",
+  "已记住「": "Saved “",
+  "」，请恢复文件夹授权。": "”. Restore folder access to continue.",
+  "已选择「": "Selected “",
+  "」，请在 Codex 验证目录。": "”. Verify the folder in Codex.",
+  "已连接 · ": "Connected · ",
+  "当前浏览器不支持文件夹连接，请用桌面 Chrome 或 Edge 打开此页面。": "This browser cannot connect local folders. Open the page in desktop Chrome or Edge.",
+  " 当前浏览器无法记住连接。": " This browser could not remember the connection.",
+  "无法连接该文件夹，请选择可读写的目录。": "Could not connect that folder. Select one you can read and write.",
+  "无法恢复授权，请重新添加项目。": "Could not restore access. Add the project again.",
+  "请输入所选项目的完整路径。": "Enter the full path to the selected project.",
+  "在 Codex 验证目录": "Verify folder in Codex",
+  "验证任务已准备。点击下方链接，在 Codex 中确认发送。": "Verification is ready. Open the link below and confirm in Codex.",
+  "无法准备验证：": "Could not prepare verification: ",
+  "上次任务仍在等待结果。要开始新的任务吗？": "The previous task is still pending. Start a new task?",
+  "当前有未入账的变更。要开始新的任务吗？": "There are unapplied changes. Start a new task?",
+  "任务已准备。快照仅写入所选本地文件夹。": "Task ready. The snapshot was written only to the selected local folder.",
+  "任务已准备。": "Task ready.",
+  "无法准备任务：": "Could not prepare task: ",
+  "结果格式或任务编号不匹配，请在 Codex 修正。": "The result format or task ID does not match. Correct it in Codex.",
+  "此任务的变更已入账。": "Changes from this task were already applied.",
+  "已收到 Codex 分析。": "Codex analysis received.",
+  "账本 AI · 有变更待核对": "Ledger AI · Changes to review",
+  "账本 AI · 查看结果": "Ledger AI · View results",
+  "暂无法读取 Codex 结果：": "Could not read Codex results: ",
+  "请在桌面 Codex 核对并发送任务。返回页面后会自动检查结果。": "Review and send the task in Codex desktop. This page checks for results when you return.",
+  "请输入 JSON 对象。": "Enter a JSON object.",
+  "变更字段与当前任务不符。": "Change fields do not match the current task.",
+  "持仓变更应为数组，最多 100 项。": "Holding changes must be an array of up to 100 items.",
+  "参考价": "Reference price",
+  "总成本": "Total cost",
+  "资产名称缺失或重复。": "Asset name is missing or duplicated.",
+  "持仓已存在：": "Holding already exists: ",
+  "新增 ": "Add ",
+  " · 数量 ": " · Quantity ",
+  " · 参考价 ": " · Reference price ",
+  " · 总成本 ": " · Total cost ",
+  "找不到持仓：": "Holding not found: ",
+  "持仓更新字段或数值无效。": "Invalid holding update fields or values.",
+  "现金和累计投入必须填写明确金额。": "Cash and total capital must be entered as amounts.",
+  "累计投入": "Total capital",
+  "未填写": "Not set",
+  "没有需要写入的变更。": "No changes to apply.",
+  "请核对以上变更，确认后写入当前浏览器。": "Review the changes and confirm to save them in this browser.",
+  "无法预览：": "Could not preview: ",
+  "变更已写入本地账本，持仓和当天快照已更新。": "Changes applied to the local ledger. Holdings and today’s snapshot are updated.",
+  "待观察": "Watch",
+  "继续持有": "Continue holding",
+  "考虑减仓": "Consider reducing",
+  "考虑退出": "Consider exiting"
+});
+const ledgerT=message=>ledgerEnglish && Object.hasOwn(ledgerMessages,message) ? ledgerMessages[message] : message;
+function ledgerLocalize(root) {
+  if (!ledgerEnglish) return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node=walker.currentNode;
+    const label=node.data.trim();
+    const translation=ledgerT(label);
+    if (translation!==label) node.data=node.data.replace(label,translation);
+  }
+  for (const element of root.querySelectorAll('[aria-label],[title],[placeholder]')) {
+    for (const attribute of ['aria-label','title','placeholder']) {
+      if (element.hasAttribute(attribute)) element.setAttribute(attribute,ledgerT(element.getAttribute(attribute)));
+    }
+  }
+}
+if (ledgerEnglish) {
+  document.documentElement.lang='en';
+  document.title=ledgerT('投资全景');
+}
 </script></head>
-<body><main class="page">
-<header class="top"><div><span class="eyebrow">投资账本 · 线上版</span><h1>投资全景</h1><time id="headerToday" class="datepill"></time> </div><div class="actions"><button id="openCodexHandoff" class="btn" type="button">账本 AI 助手</button><button id="privacyToggle" type="button" class="btn" aria-controls="ledgerData" aria-pressed="false" hidden>隐藏数据</button><button data-private-control id="refreshMarketTop" type="button" class="btn dark">一键刷新</button><span data-private-control id="topRefreshStatus" class="muted" role="status" hidden></span><button data-private-control class="btn" onclick="window.print()">打印 / 保存 PDF</button><button data-private-control class="btn dark" id="exportCsv">导出持仓 CSV</button></div></header>
+<body>
+<section id="siteIntro" aria-labelledby="introTitle">
+  <div class="intro-topbar"><header class="intro-header intro-shell">
+      <a class="intro-brand" href="#intro-home"><span class="site-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#201b15"/><path d="M17 46V32l8-6v20zm11 0V24l8-6v28zm11 0V28l8-6v24z" fill="#e4c28b"/></svg></span><span data-en="Portfolio Panorama">投资全景</span></a>
+      <nav class="intro-nav" aria-label="介绍页导航"><a href="#intro-home"><span data-en="Home">首页</span></a><a href="#intro-features"><span data-en="Features">功能</span></a><a href="#intro-start"><span data-en="Getting started">如何开始</span></a></nav>
+      <div class="intro-header-actions"><button id="introLanguage" class="intro-language" type="button">EN</button></div>
+    </header></div>
+  <section class="intro-hero" id="intro-home">
+    <div class="intro-ambient" aria-hidden="true"></div>
+    <div class="intro-hero-visual" aria-hidden="true">
+      <div class="intro-hero-grid"></div>
+      <canvas class="intro-hero-curves" id="introHeroCurves"></canvas>
+    </div>
+    <div class="intro-hero-content intro-shell">
+      <h1 id="introTitle"><span data-en="One ledger.">一张账本</span><span data-en="See the full picture.">看清投资全局</span></h1>
+      <div class="intro-hero-aside"><p class="intro-hero-subtitle" data-en="Track stocks, funds, gold and cash in one ledger. See what changed today and how your portfolio got here.">把股票、基金、黄金和现金放在一起，查看今天的涨跌，回看账户怎么走到现在。</p><a class="intro-cta" href="?app=1"><span data-en="Enter the ledger">进入投资账本</span><span aria-hidden="true">↗</span></a></div>
+    </div>
+  </section>
+  <section class="intro-section intro-narrow" id="intro-features" aria-labelledby="introFeaturesTitle">
+    <header class="intro-section-title">
+      <h2 id="introFeaturesTitle"><span class="intro-features-zh">账户全貌，集中查看</span><span class="intro-features-en"><span>The whole account,</span> <span>in one place.</span></span></h2>
+      <p data-en="From your current positions to portfolio history and Codex.">从当前持仓，到每日变化和 Codex 协作。</p>
+    </header>
+    <div class="intro-features"><article class="intro-feature"><div class="intro-feature-copy"><h3><span data-en="Review holdings">核对持仓</span></h3><p data-en="See what you own, how much it cost and how much cash is available. Compare allocations and spot positions that dominate the account.">把股票、基金、积存金和现金放在一起，核对市值、持仓成本和可用余额，查看资金集中在哪一类资产。</p><ul class="intro-feature-meta"><li data-en="Market value">市值</li><li data-en="Cost basis">持仓成本</li><li data-en="Cash ledger">现金流水</li></ul></div><div class="intro-feature-visual">
+      <div class="intro-board" data-demo-group="allocation"><div class="intro-board-top"><span data-en="Asset allocation">资产分布</span><span data-en="Sample data">演示数据</span></div>
+      <div class="intro-allocation-layout">
+        <div class="intro-allocation-donut" aria-hidden="true"><div class="intro-ring-center"><strong id="introAllocationShare">48%</strong><span data-en="Weight">资产占比</span></div></div>
+        <div class="intro-allocation-buttons"><button type="button" class="intro-allocation-choice" data-demo-control data-amount="¥60,758.40" aria-pressed="false"><span data-en="Stocks">股票</span><span class="intro-allocation-bar" style="--allocation:48%"></span><strong>48%</strong></button><button type="button" class="intro-allocation-choice" data-demo-control data-amount="¥34,176.60" aria-pressed="false"><span data-en="Funds">基金</span><span class="intro-allocation-bar" style="--allocation:27%"></span><strong>27%</strong></button><button type="button" class="intro-allocation-choice" data-demo-control data-amount="¥18,987.00" aria-pressed="false"><span data-en="Gold">黄金</span><span class="intro-allocation-bar" style="--allocation:15%"></span><strong>15%</strong></button><button type="button" class="intro-allocation-choice" data-demo-control data-amount="¥12,658.00" aria-pressed="false"><span data-en="Cash">现金</span><span class="intro-allocation-bar" style="--allocation:10%"></span><strong>10%</strong></button></div>
+      </div>
+      <div class="intro-demo-readout" aria-live="polite"><span id="introAllocationName"></span><strong id="introAllocationAmount"></strong></div>
+      </div>
+    </div></article>
+<article class="intro-feature"><div class="intro-feature-copy"><h3><span data-en="Review changes">回看变化</span></h3><p data-en="Pick a date to see the holdings recorded that day. Compare daily gains and losses with the original snapshot to understand how the account changed.">选一个日期，就能回看当时的持仓。把每日盈亏和原始快照放在一起对照，看到账户变化是怎么积累的。</p><ul class="intro-feature-meta"><li data-en="Date filter">按日期筛选</li><li data-en="Daily trend">每日曲线</li><li data-en="Baseline comparison">对照原始快照</li></ul></div><figure class="intro-preview" aria-label="投资账本预览，数字为虚构示例">
+        <div class="intro-board">
+          <div class="intro-board-top"><span data-en="Account overview">账户概览</span><span data-en="Sample data">演示数据</span></div>
+          <div class="intro-board-body">
+            <div class="intro-board-data"><div><small id="introHistoryLabel">今日</small><strong id="introHistoryAmount">¥126,580.00</strong></div><div><small data-en="Daily return">当日收益率</small><strong class="pos" id="introHistoryReturn">+0.68%</strong></div></div>
+            <div class="intro-chart" role="group" aria-label="虚构的七日账户上升趋势" data-demo-group="history"><canvas class="intro-history-canvas" aria-hidden="true"></canvas><span class="intro-history-guide" aria-hidden="true"></span><button type="button" data-demo-control aria-pressed="false" data-amount="¥121,480.00" data-return="+0.22%" style="--x:9%;--y:73%"><span class="intro-visually-hidden" data-en="7 days ago">7 日前</span></button><button type="button" data-demo-control aria-pressed="false" data-amount="¥123,020.00" data-return="+0.91%" style="--x:27%;--y:47%"><span class="intro-visually-hidden" data-en="5 days ago">5 日前</span></button><button type="button" data-demo-control aria-pressed="false" data-amount="¥124,610.00" data-return="+0.47%" style="--x:59%;--y:31%"><span class="intro-visually-hidden" data-en="3 days ago">3 日前</span></button><button type="button" data-demo-control aria-pressed="false" data-amount="¥126,580.00" data-return="+0.68%" style="--x:89%;--y:24%"><span class="intro-visually-hidden" data-en="Today">今日</span></button></div>
+            <div class="intro-chart-axis"><span><span data-en="7 days ago">7 日前</span></span><span><span data-en="Today">今日</span></span></div>
+          </div>
+        </div>
+        <figcaption><span data-en="Sample preview. Your ledger starts empty.">示例预览。新用户进入后从空账本开始。</span></figcaption>
+      </figure></article>
+<article class="intro-feature"><div class="intro-feature-copy"><h3><span data-en="Work with Codex">与 Codex 协作</span></h3><p data-en="Ask Codex to extract positions from screenshots or analyze your portfolio. Read the analysis here and review any proposed changes before applying them.">把截图整理、持仓更新或账户分析交给 Codex。回到网页就能查看分析，逐项核对数据变更，再确认入账。</p></div><div class="intro-feature-visual"><div class="intro-board intro-workflow-board"><div class="intro-board-top"><span data-en="Project workflow">项目流程</span><span data-en="Demo">流程演示</span></div><div class="intro-workflow-body"><ol class="intro-pipeline" data-demo-group="workflow"><li><button type="button" data-demo-control data-step="1" aria-pressed="false"><strong data-en="Connect a local project">连接本地项目</strong></button><div class="intro-workflow-description"><div><small data-en="Choose a folder for tasks and results.">选择任务和结果的存放位置。</small></div></div></li><li><button type="button" data-demo-control data-step="2" aria-pressed="false"><strong data-en="Work in Codex">在 Codex 中处理</strong></button><div class="intro-workflow-description"><div><small data-en="Provide screenshots or choose to include a local snapshot.">提供截图，或选择附上本地账本快照。</small></div></div></li><li><button type="button" data-demo-control data-step="3" aria-pressed="false"><strong data-en="Review in the ledger">回到账本核对</strong></button><div class="intro-workflow-description"><div><small data-en="Read the analysis and confirm any changes.">查看分析，核对后确认数据变更。</small></div></div></li></ol><div class="intro-workflow-result" aria-live="polite"></div></div></div></div></article></div>
+  </section>
+  <div class="intro-closing">
+  <section class="intro-section intro-guide" id="intro-start" aria-labelledby="introStartTitle">
+    <header class="intro-section-title">
+      <h2 id="introStartTitle" data-en="Make your first entry">开始记第一笔</h2>
+      <p data-en="Your ledger stays in this browser. Use a JSON backup to move it.">账本保存在当前浏览器，可用 JSON 备份迁移。</p>
+    </header>
+    <ol class="intro-steps">
+      <li><strong data-en="Add holdings">录入持仓</strong><p data-en="Add holdings manually or restore a backup.">手动新增，也可以恢复已有备份。</p></li>
+      <li><strong data-en="Save a snapshot">保存快照</strong><p data-en="Record today’s portfolio and revisit it by date.">记录当日资产，之后可按日期查看。</p></li>
+      <li><strong data-en="Connect Codex when needed">需要时连接 Codex</strong><p data-en="Create or add a local project in the ledger assistant.">在账本 AI 助手里新建或添加本地项目。</p></li>
+    </ol>
+    <div class="intro-guide-action"><a class="intro-cta" href="?app=1"><span data-en="Enter the ledger">进入投资账本</span><span aria-hidden="true">↗</span></a></div>
+  </section>
+    <footer class="intro-foot intro-shell"><p><span data-en="Portfolio Panorama · Personal investment ledger">投资全景 · 个人投资账本</span></p><a class="intro-brand" href="#intro-home" data-en="Back to top">回到顶部 ↑</a></footer>
+  </div>
+</section>
+<main class="page">
+<header class="top"><div><span class="eyebrow">投资账本 · 线上版</span><h1><a class="site-mark" href="./index.html" aria-label="返回站点介绍"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#201b15"/><path d="M17 46V32l8-6v20zm11 0V24l8-6v28zm11 0V28l8-6v24z" fill="#e4c28b"/></svg></a>投资全景</h1><time id="headerToday" class="datepill"></time> </div><div class="actions"><button id="openCodexHandoff" class="btn" type="button">账本 AI 助手</button><button id="privacyToggle" type="button" class="btn" aria-controls="ledgerData" aria-pressed="false" hidden>隐藏数据</button><button data-private-control id="refreshMarketTop" type="button" class="btn dark">一键刷新</button><span data-private-control id="topRefreshStatus" class="muted" role="status" hidden></span><button data-private-control class="btn" onclick="window.print()">打印 / 保存 PDF</button><button data-private-control class="btn dark" id="exportCsv">导出持仓 CSV</button></div></header>
 <p id="privacyNotice" role="status" hidden>投资数据已隐藏</p>
 <div id="ledgerData">
 <nav class="tabs"><a href="#overview">账户总览</a><a href="#accounts">账户核对</a><a href="#details">持仓明细</a><a href="#risk">组合风险</a><a href="#weekly-risk">周风险分析</a><a href="#discipline">投资纪律</a><a href="#reviews">持仓记录</a><a href="#method">统计说明</a></nav>
@@ -689,7 +1585,7 @@ try {
   <label>HTTPS 行情服务地址<input name="endpoint" type="url" maxlength="400" placeholder="未配置时可手动维护价格"></label>
   <button type="submit" class="btn">保存设置</button>
  </form>
- <p class="muted">证券累计投入用于账户核对。行情查询仅发送证券代码。</p>
+ <p class="muted">证券累计投入用于账户核对。配置行情服务后，页面打开且可见时，股票在工作日的盘中时段每 60 秒刷新。查询仅发送证券代码。</p>
 </details>
 <dialog id="onlineHoldingDialog" class="card card-pad">
  <form id="onlineHoldingForm" class="v2-fields" autocomplete="off">
@@ -772,21 +1668,23 @@ try {
 </div>
 </main>
 <script>
+ledgerLocalize(document.querySelector('main.page'));
 const entries=[];
 let onlineBaseline=null;
-const onlineGroupLabels={stocks:'股票',other_fund:'其他基金',gold_etf:'黄金联接基金',gold_acc:'积存金',cash:'现金'};
+const onlineGroupLabels={stocks:ledgerT('股票'),other_fund:ledgerT('其他基金'),gold_etf:ledgerT('黄金联接基金'),gold_acc:ledgerT('积存金'),cash:ledgerT('现金')};
 function onlineRow(asset) {
   const row=document.createElement('tr');
   row.dataset.group=['gold_acc','gold_etf'].includes(asset.group)?'gold':asset.group==='other_fund'?'funds':asset.group;
-  row.dataset.term=[asset.name,asset.acct,asset.code,onlineGroupLabels[asset.group]].join(' ').toLowerCase();
+  row.dataset.term=[asset.name,asset.acct,ledgerT(asset.acct),asset.group==='cash'?ledgerT(asset.name):'',asset.code,onlineGroupLabels[asset.group]].join(' ').toLowerCase();
   const label=document.createElement('div');
   label.className='assetname';
-  label.textContent=asset.name;
+  label.textContent=asset.group==='cash' ? ledgerT(asset.name) : asset.name;
+  row.dataset.assetName=asset.name;
   const account=document.createElement('small');
   account.className='muted';
-  account.textContent=[asset.acct,asset.code].filter(Boolean).join(' · ');
+  account.textContent=[ledgerT(asset.acct),asset.code].filter(Boolean).join(' · ');
   row.insertCell().append(label,account);
-  row.insertCell().textContent=onlineGroupLabels[asset.group] || '资产';
+  row.insertCell().textContent=onlineGroupLabels[asset.group] || ledgerT('资产');
   for (let i=2;i<=10;i++) {
     const cell=row.insertCell();
     cell.textContent='—';
@@ -838,8 +1736,8 @@ function onlineRow(asset) {
      localStorage.setItem(columnKey,JSON.stringify(next));
      hiddenColumns=next;
      applyHoldingColumns();
-     status.textContent='已保存';
-   } catch { status.textContent='浏览器无法保存设置'; }
+     status.textContent=ledgerT('已保存');
+   } catch { status.textContent=ledgerT('浏览器无法保存设置'); }
  };
  let sortColumn=12;
  let sortDirection='descending';
@@ -899,7 +1797,7 @@ function onlineRow(asset) {
        }
      });
      row.dataset.date = record.date;
-     row.cells[9].textContent = holding.source || '来源待更新';
+     row.cells[9].textContent = ledgerT(holding.source) || ledgerT('来源待更新');
      row.cells[10].textContent = holding.marketDate || '—';
      return [row];
    }) : [...(live?liveRows:snapshotRows)];
@@ -909,7 +1807,7 @@ function onlineRow(asset) {
    const earlier = new Map(prior?.holdings.map(item=>[item.name,item]));
    const latest = new Map(current?.holdings.map(item=>[item.name,item]));
    for (const row of rows) {
-     const name = row.querySelector('.assetname')?.textContent;
+     const name = row.dataset.assetName;
      const before = earlier.get(name);
      const after = latest.get(name);
      const liveAsset = live ? liveEntries.find(asset=>asset.name===name) : null;
@@ -930,15 +1828,15 @@ function onlineRow(asset) {
        }
        if (value) cell.classList.add(value>0?'pos':'neg');
        cell.title = liveAsset
-         ? (index===0 && liveAsset.dailyRate!=null && liveAsset.qty==null ? '填写持仓份额后可计算收益金额'
-           : liveAsset.dailyRate!=null ? '行情日期 '+liveAsset.quoteDate+' · 较上一交易日'
-           : '暂无可比行情')
-         : prior ? '较 '+prior.date+' 的持仓盈亏变化' : '暂无上一期快照';
+         ? (index===0 && liveAsset.dailyRate!=null && liveAsset.qty==null ? ledgerT('填写持仓份额后可计算收益金额')
+           : liveAsset.dailyRate!=null ? ledgerT('行情日期 ')+liveAsset.quoteDate+ledgerT(' · 较上一交易日')
+           : ledgerT('暂无可比行情'))
+         : prior ? ledgerT('较 ')+prior.date+ledgerT(' 的持仓盈亏变化') : ledgerT('暂无上一期快照');
      });
    }
    const baseline=[...dailyHistory.values()].sort((a,b)=>a.date.localeCompare(b.date))[0];
    for (const row of rows) {
-     const name=row.querySelector('.assetname')?.textContent;
+     const name=row.dataset.assetName;
      const reference=baseline?.holdings.find(asset=>asset.name===name);
      const base=reference?.cost>0 && reference.pnl!=null ? reference.pnl/reference.cost*100 : null;
      const historical=record?.holdings.find(asset=>asset.name===name);
@@ -967,9 +1865,9 @@ function onlineRow(asset) {
    for (const cell of body.querySelectorAll('.position-controls')) cell.hidden=!managing;
    document.getElementById('marketSubtotal').hidden=!live;
    hint.textContent=dateInput.value
-     ? (record ? '查看 '+record.date+' 保存的持仓快照。表格中的数据日期为各项行情日期。' : '该日期仅显示已有快照。点「清除日期」返回当前视图。')
+     ? (record ? ledgerT('查看 ')+record.date+ledgerT(' 保存的持仓快照。表格中的数据日期为各项行情日期。') : ledgerT('该日期仅显示已有快照。点「清除日期」返回当前视图。'))
      : useLive()
-     ? '点「操作」可登记买卖、维护参考价和编辑现金。按日期可查看已保存快照。'
+     ? ledgerT('点「操作」可登记买卖、维护参考价和编辑现金。按日期可查看已保存快照。')
      : snapshotHint;
    refresh();
  }
@@ -1011,7 +1909,7 @@ function onlineRow(asset) {
      }
      const sourceName=document.createElement('span');
      sourceName.className='source-label';
-     sourceName.textContent=asset.source;
+     sourceName.textContent=ledgerT(asset.source);
      source.replaceChildren(sourceName);
      if (asset.remark) {
        const note=document.createElement('span');
@@ -1020,7 +1918,7 @@ function onlineRow(asset) {
        source.append(note);
      }
      row.dataset.date=asset.date;
-     date.textContent=asset.date||'待更新';
+     date.textContent=asset.date||ledgerT('待更新');
      const actions=row.insertCell();
      actions.className='position-controls';
      const button=(label,run)=>{
@@ -1032,24 +1930,24 @@ function onlineRow(asset) {
        return control;
      };
      if (asset.group==='cash') {
-       const edit = button('编辑',()=>{
+       const edit = button(ledgerT('编辑'),()=>{
          if (document.getElementById('refreshMarketTop').disabled || !endEdit()) return;
          const field = document.createElement('input');
          Object.assign(field,{type:'number',min:'0',max:'999999999999',step:'0.01',required:true,value:String(asset.value),className:'search holding-editor'});
-         field.setAttribute('aria-label','证券账户可用现金（元）');
+         field.setAttribute('aria-label',ledgerT('证券账户可用现金（元）'));
          const restore = () => {
            cancelEdit=null;
            number(value,asset.value,x=>money.format(x));
            actions.replaceChildren(edit);
            return true;
          };
-         const save = button('保存',()=>{
+         const save = button(ledgerT('保存'),()=>{
            if (!field.reportValidity()) return;
            const endCashEdit = cancelEdit;
            cancelEdit=null;
            if (saveCash(field.valueAsNumber)) restore();
            else cancelEdit=endCashEdit;
-           if (field.isConnected) field.setCustomValidity('无法保存现金余额，请重试。');
+           if (field.isConnected) field.setCustomValidity(ledgerT('无法保存现金余额，请重试。'));
            if (field.isConnected) field.reportValidity();
          });
          save.hidden=true;
@@ -1057,9 +1955,9 @@ function onlineRow(asset) {
            field.setCustomValidity('');
            save.hidden=field.valueAsNumber===asset.value;
          };
-         cancelEdit=()=>!save.hidden && !confirm('放弃现金余额修改？') ? false : restore();
+         cancelEdit=()=>!save.hidden && !confirm(ledgerT('放弃现金余额修改？')) ? false : restore();
          value.replaceChildren(field);
-         actions.replaceChildren(save,button('取消',restore));
+         actions.replaceChildren(save,button(ledgerT('取消'),restore));
          field.focus();
        });
        actions.append(edit);
@@ -1078,25 +1976,25 @@ function onlineRow(asset) {
            return input;
          };
          const shares = stock
-           ? field('成交股数（100 股一手）',{min:'100',step:'100',max:String(direction<0?asset.qty:999999999-asset.qty)})
-           : field('成交克数',{min:'0.0001',step:'any'});
-         const price=field(stock?'每股成交价（元）':'确认单位净值（元）',{min:'0.0001',step:'any'});
-         const amount=field('成交金额（元）',{min:'0.01',step:'0.01'});
-         const fee=field('交易费用（元，可选）',{min:'0',step:'0.01',required:false});
+           ? field(ledgerT('成交股数（100 股一手）'),{min:'100',step:'100',max:String(direction<0?asset.qty:999999999-asset.qty)})
+           : field(ledgerT('成交克数'),{min:'0.0001',step:'any'});
+         const price=field(stock?ledgerT('每股成交价（元）'):ledgerT('确认单位净值（元）'),{min:'0.0001',step:'any'});
+         const amount=field(ledgerT('成交金额（元）'),{min:'0.01',step:'0.01'});
+         const fee=field(ledgerT('交易费用（元，可选）'),{min:'0',step:'0.01',required:false});
          const fields=stock?[shares,price,fee]:gold?[amount,shares]:[amount,price];
          const restore=()=>{
            cancelEdit=null;
            actions.replaceChildren(buy,sell);
            return true;
          };
-         const save=button('保存成交',()=>{
+         const save=button(ledgerT('保存成交'),()=>{
            if (!fields.every(input=>input.reportValidity())) return;
            const count=stock || gold ? shares.valueAsNumber : Math.round(amount.valueAsNumber/price.valueAsNumber*100)/100;
            const fees=stock ? fee.valueAsNumber || 0 : 0;
            const gross=stock ? Math.round(count*price.valueAsNumber*100)/100 : amount.valueAsNumber;
            const remaining=Math.round((asset.qty+direction*count)*1e8)/1e8;
            if (!Number.isFinite(asset.basis) || count<=0 || (direction<0 && fees>gross) || remaining<0) {
-             alert('请核对持仓成本、成交数量和成交金额。');
+             alert(ledgerT('请核对持仓成本、成交数量和成交金额。'));
              return;
            }
            const net=direction>0?gross+fees:gross-fees;
@@ -1107,17 +2005,17 @@ function onlineRow(asset) {
            const result=saveStockTrade(editor,record);
            if (result!==true) {
              cancelEdit=currentEdit;
-             alert(result || '无法保存成交，请重试。');
+             alert(result || ledgerT('无法保存成交，请重试。'));
            }
          });
-         cancelEdit=ask=>ask && fields.some(input=>input.value) && !confirm('放弃这笔成交录入？') ? false : restore();
-         actions.replaceChildren(...fields,save,button('取消',restore));
+         cancelEdit=ask=>ask && fields.some(input=>input.value) && !confirm(ledgerT('放弃这笔成交录入？')) ? false : restore();
+         actions.replaceChildren(...fields,save,button(ledgerT('取消'),restore));
          fields[0].focus();
        };
-       const buy=button('买入',()=>trade(1));
-       const sell=button('卖出',()=>trade(-1));
+       const buy=button(ledgerT('买入'),()=>trade(1));
+       const sell=button(ledgerT('卖出'),()=>trade(-1));
        sell.disabled=stock?asset.qty<100:asset.qty<=0;
-       actions.append(buy,sell,button('编辑资料',()=>event.detail.editHolding(asset)));
+       actions.append(buy,sell,button(ledgerT('编辑资料'),()=>event.detail.editHolding(asset)));
        return row;
      }
      function restore() {
@@ -1126,23 +2024,23 @@ function onlineRow(asset) {
        actions.replaceChildren(edit,remove);
        cancelEdit=null;
      }
-     const edit=button('编辑',()=>{
+     const edit=button(ledgerT('编辑'),()=>{
        if(document.getElementById('refreshMarketTop').disabled || !endEdit()) return;
        const original=[editor.input.value,editor.basis.value];
        const startingBasis=editor.savedBasis();
        const changed=()=>editor.input.value!==original[0] || editor.basis.value!==original[1];
-       const save=button('保存',()=>{
+       const save=button(ledgerT('保存'),()=>{
          if(!editor.input.reportValidity() || !editor.basis.reportValidity()) return;
          for(const field of [editor.input,editor.basis]) field.removeEventListener('input',update);
          cancelEdit=null;
          editor.commit(editor.input.value,editor.savedBasis());
        });
-       const cancel=button('取消',()=>cancelEdit(false));
-       const done=button('结束编辑',()=>cancelEdit(false));
+       const cancel=button(ledgerT('取消'),()=>cancelEdit(false));
+       const done=button(ledgerT('结束编辑'),()=>cancelEdit(false));
        const update=()=>{ save.hidden=cancel.hidden=!changed(); done.hidden=changed(); };
        for(const field of [editor.input,editor.basis]) field.addEventListener('input',update);
        cancelEdit=confirmDiscard=>{
-         if(confirmDiscard && changed() && !confirm('取消这行尚未保存的修改？')) return false;
+         if(confirmDiscard && changed() && !confirm(ledgerT('取消这行尚未保存的修改？'))) return false;
          editor.reset(original[0],startingBasis,original[1]);
          for(const field of [editor.input,editor.basis]) field.removeEventListener('input',update);
          restore();
@@ -1154,8 +2052,8 @@ function onlineRow(asset) {
        update();
        editor.input.focus();
      });
-     const remove=button('清空持仓',()=>{
-       if(!endEdit() || !confirm('将「'+asset.name+'」的动态持仓数量设为 0？')) return;
+     const remove=button(ledgerT('清空持仓'),()=>{
+       if(!endEdit() || !confirm(ledgerT('将「')+asset.name+ledgerT('」的动态持仓数量设为 0？'))) return;
        editor.commit('0',editor.savedBasis());
      });
      actions.append(edit,remove);
@@ -1181,7 +2079,7 @@ function onlineRow(asset) {
  document.querySelectorAll('.source-shot img').forEach(img=>img.addEventListener('click',()=>img.classList.toggle('zoom')));
  function csvEsc(v){let s=(v===null||v===undefined)?'':String(v);if(typeof v==='string' && /^[\s]*[=+@-]/.test(s)) s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
  document.getElementById('exportCsv').addEventListener('click',()=>{
-   const header=['账户','资产名称','分类','数量','参考现价','参考成本价','当前市值元','持仓盈亏元','持仓盈亏率百分比','数据来源','备注'];
+   const header=[ledgerT('账户'),ledgerT('资产名称'),ledgerT('分类'),ledgerT('数量'),ledgerT('参考现价'),ledgerT('参考成本价'),ledgerT('当前市值元'),ledgerT('持仓盈亏元'),ledgerT('持仓盈亏率百分比'),ledgerT('数据来源'),ledgerT('备注')];
    const history=selectedHistory();
    const records=(history ? history.holdings.map(holding=>{
      const original=entries.find(item=>item.name===holding.name);
@@ -1189,7 +2087,7 @@ function onlineRow(asset) {
        rate:holding.cost>0 && holding.pnl!==null ? holding.pnl/holding.cost*100 : null,remark:holding.marketDate};
    }) : useLive()?liveEntries:dateInput.value && !snapshotRows.some(row=>row.dataset.date===dateInput.value)?[]:entries).map(x=>[x.acct,x.name,x.group,x.qty,x.price,x.cost,x.value,x.pnl,x.rate,x.source,x.remark]);
    const content='﻿'+[header,...records].map(r=>r.map(csvEsc).join(',')).join('\r\n');
-   const blob=new Blob([content],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=history?'个人投资持仓明细_'+history.date+'.csv':useLive()?'个人投资持仓明细_动态.csv':'个人投资持仓明细_原始快照.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   const blob=new Blob([content],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=history?ledgerT('个人投资持仓明细_')+history.date+'.csv':useLive()?ledgerT('个人投资持仓明细_动态.csv'):ledgerT('个人投资持仓明细_原始快照.csv');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  });
 })();
 </script>
@@ -1198,7 +2096,7 @@ function onlineRow(asset) {
   const byId = id => document.getElementById(id);
   const storageKey = 'investment-panorama-online-history-v2';
   const groups = {stocks:'stocks', gold_etf:'gold', gold_acc:'gold', other_fund:'funds', cash:'cash'};
-  const labels = {stocks:'股票', gold:'直接黄金', funds:'非黄金基金', cash:'现金'};
+  const labels = {stocks:ledgerT('股票'), gold:ledgerT('直接黄金'), funds:ledgerT('非黄金基金'), cash:ledgerT('现金')};
   const dimensions = {
     quality:'企业质量 · 商业模式、竞争优势、盈利能力',
     finance:'财务健康度 · 营收、净利润、现金流、债务',
@@ -1236,23 +2134,23 @@ function onlineRow(asset) {
   }
   function validate(data) {
     if (![1,2].includes(data?.version) || !data.limits || !data.reviews || Array.isArray(data.reviews) ||
-        !Array.isArray(data.snapshots) || (data.version===2 && !Array.isArray(data.dailyHistory))) throw Error('备份格式无效');
+        !Array.isArray(data.snapshots) || (data.version===2 && !Array.isArray(data.dailyHistory))) throw Error(ledgerT('备份格式无效'));
     const limits = {};
     for (const key of ['single','gold','cash']) {
       const value = data.limits[key];
-      if (!Number.isFinite(value) || value < (key === 'cash' ? 0 : 1) || value > 100) throw Error('风险阈值无效');
+      if (!Number.isFinite(value) || value < (key === 'cash' ? 0 : 1) || value > 100) throw Error(ledgerT('风险阈值无效'));
       limits[key] = value;
     }
     const reviews = Object.create(null);
     for (const [id, list] of Object.entries(data.reviews)) {
       if (!Array.isArray(list) || !list.every(validRecord) ||
-          new Set(list.map(record => record.id)).size !== list.length) throw Error('评估记录无效');
+          new Set(list.map(record => record.id)).size !== list.length) throw Error(ledgerT('评估记录无效'));
       reviews[id] = list;
     }
     const dates = new Set();
     for (const snapshot of data.snapshots) {
       if (!snapshot || !dateOk(snapshot.date) || dates.has(snapshot.date) ||
-          !Number.isFinite(snapshot.value) || snapshot.value < 0 || snapshot.value > 999999999999) throw Error('历史快照无效');
+          !Number.isFinite(snapshot.value) || snapshot.value < 0 || snapshot.value > 999999999999) throw Error(ledgerT('历史快照无效'));
       dates.add(snapshot.date);
     }
     const dailyHistory = data.version===2 ? data.dailyHistory.map(record=>{
@@ -1266,7 +2164,7 @@ function onlineRow(asset) {
     for (const record of dailyHistory) {
       if (!record || !dateOk(record.date) || historyDates.has(record.date) ||
           !Number.isFinite(record.total) || record.total < 0 || record.total > 999999999999 ||
-          !Array.isArray(record.holdings) || record.holdings.length > 100) throw Error('每日持仓历史无效');
+          !Array.isArray(record.holdings) || record.holdings.length > 100) throw Error(ledgerT('每日持仓历史无效'));
       historyDates.add(record.date);
       for (const holding of record.holdings) {
         if (!holding || typeof holding.name!=='string' || holding.name.length>120 ||
@@ -1275,7 +2173,7 @@ function onlineRow(asset) {
             !Number.isFinite(holding.value) || holding.value<0 ||
             (holding.cost!==null && !Number.isFinite(holding.cost)) ||
             (holding.pnl!==null && !Number.isFinite(holding.pnl)) || typeof holding.marketDate!=='string' ||
-            typeof holding.source!=='string') throw Error('每日持仓历史项目无效');
+            typeof holding.source!=='string') throw Error(ledgerT('每日持仓历史项目无效'));
       }
     }
     return {version:2, limits, reviews, snapshots:data.snapshots, dailyHistory};
@@ -1295,7 +2193,7 @@ function onlineRow(asset) {
     }
   } catch {
     storageReadable = false;
-    status('无法读取本地记录。新记录可通过 JSON 导出保存。');
+    status(ledgerT('无法读取本地记录。新记录可通过 JSON 导出保存。'));
   }
   function save(next, message) {
     state = next;
@@ -1305,7 +2203,7 @@ function onlineRow(asset) {
       status(message);
       return true;
     } catch {
-      status(message + ' 浏览器未能持久保存，请导出 JSON 备份。');
+      status(message + ledgerT(' 浏览器未能持久保存，请导出 JSON 备份。'));
       return false;
     }
   }
@@ -1343,23 +2241,23 @@ function onlineRow(asset) {
     const goldAssets=byCategory('gold');
     const knownGold=goldAssets.filter(asset=>asset.pnl!==null);
     const goldPnl=knownGold.length ? sum(knownGold,'pnl') : null;
-    addMetric('黄金持仓总盈亏', goldPnl===null?'待更新':fmt(goldPnl),
-      knownGold.length===goldAssets.length?'含积存金及黄金 ETF 联接基金':'已知金额小计，部分成本待补录',
+    addMetric(ledgerT('黄金持仓总盈亏'), goldPnl===null?ledgerT('待更新'):fmt(goldPnl),
+      knownGold.length===goldAssets.length?ledgerT('含积存金及黄金 ETF 联接基金'):ledgerT('已知金额小计，部分成本待补录'),
       pnlColor(goldPnl));
-    addMetric('股票持仓浮动盈亏', fmt(stockPnl), stockAssets.some(asset=>asset.pnl===null)?'已知持仓盈亏小计':'按总览数据汇总', pnlColor(stockPnl));
-    addMetric('基金持仓浮动盈亏', fmt(fundPnl), fundAssets.some(asset=>asset.pnl===null)?'已知持仓盈亏小计（含黄金基金）':'含黄金 ETF 联接基金', pnlColor(fundPnl));
+    addMetric(ledgerT('股票持仓浮动盈亏'), fmt(stockPnl), stockAssets.some(asset=>asset.pnl===null)?ledgerT('已知持仓盈亏小计'):ledgerT('按总览数据汇总'), pnlColor(stockPnl));
+    addMetric(ledgerT('基金持仓浮动盈亏'), fmt(fundPnl), fundAssets.some(asset=>asset.pnl===null)?ledgerT('已知持仓盈亏小计（含黄金基金）'):ledgerT('含黄金 ETF 联接基金'), pnlColor(fundPnl));
     const notes = byId('riskNotes');
     notes.replaceChildren();
     const concentrated = concentration();
-    listItem(notes, concentrated.length ? '单只风险资产集中 · ' +
+    listItem(notes, concentrated.length ? ledgerT('单只风险资产集中 · ') +
       concentrated.map(asset => asset.name + ' ' + pct(weight(asset.value))).join('、') :
-      '单只风险资产均低于所设提醒阈值。', concentrated.length > 0);
+      ledgerT('单只风险资产均低于所设提醒阈值。'), concentrated.length > 0);
     const gold = weight(sum(byCategory('gold'),'value'));
-    listItem(notes, '直接黄金 ' + pct(gold) + '（积存金及黄金 ETF 联接基金）。' +
-      (gold >= state.limits.gold ? ' 已达到黄金集中度提醒阈值。' : ''), gold >= state.limits.gold);
-    listItem(notes, '行业与主题可能重叠，可结合基金底层持仓复核。');
+    listItem(notes, ledgerT('直接黄金 ') + pct(gold) + ledgerT('（积存金及黄金 ETF 联接基金）。') +
+      (gold >= state.limits.gold ? ledgerT(' 已达到黄金集中度提醒阈值。') : ''), gold >= state.limits.gold);
+    listItem(notes, ledgerT('行业与主题可能重叠，可结合基金底层持仓复核。'));
     const cash = weight(sum(byCategory('cash'),'value'));
-    listItem(notes, '现金占 ' + pct(cash) + (cash < state.limits.cash ? '，低于所设现金比例阈值。' : '，达到所设现金比例阈值。'), cash < state.limits.cash);
+    listItem(notes, ledgerT('现金占 ') + pct(cash) + (cash < state.limits.cash ? ledgerT('，低于所设现金比例阈值。') : ledgerT('，达到所设现金比例阈值。')), cash < state.limits.cash);
   }
   const ordered = records => [...records].sort((a,b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   function renderDiscipline() {
@@ -1373,24 +2271,24 @@ function onlineRow(asset) {
       let signal = '';
       const risk = concentrated.has(asset.id) || latest?.trigger === '风险严重集中';
       if (asset.category === 'stocks') {
-        if (!asset.fallback && asset.rate >= 5) signal = '达到 +5%，启动正式评估';
-        else if (asset.rate === null) signal = '暂无可靠收益率，待人工评估';
-        if (risk || latest?.trigger === '基本面恶化') signal += (signal ? '；' : '') + '可提前评估';
+        if (!asset.fallback && asset.rate >= 5) signal = ledgerT('达到 +5%，启动正式评估');
+        else if (asset.rate === null) signal = ledgerT('暂无可靠收益率，待人工评估');
+        if (risk || latest?.trigger === '基本面恶化') signal += (signal ? '；' : '') + ledgerT('可提前评估');
         if (signal) listItem(stock, asset.name + ' · ' + signal, !asset.fallback && asset.rate >= 5 || risk || latest?.trigger === '基本面恶化');
       }
       if (asset.category === 'funds') {
-        if (!asset.fallback && asset.rate !== null && asset.rate >= 0) signal = '已回本，复核退出条件';
-        else if (!asset.fallback && asset.rate !== null && asset.rate >= -5) signal = '亏损在 5% 以内，启动退出评估';
-        if (['长期跑输基准','经理或策略变化'].includes(latest?.trigger)) signal += (signal ? '；' : '') + '可提前评估';
+        if (!asset.fallback && asset.rate !== null && asset.rate >= 0) signal = ledgerT('已回本，复核退出条件');
+        else if (!asset.fallback && asset.rate !== null && asset.rate >= -5) signal = ledgerT('亏损在 5% 以内，启动退出评估');
+        if (['长期跑输基准','经理或策略变化'].includes(latest?.trigger)) signal += (signal ? '；' : '') + ledgerT('可提前评估');
         if (signal) listItem(fund, asset.name + ' · ' + signal, true);
       }
-      if (asset.category === 'gold' && latest?.trigger === '黄金周期或配置变化') listItem(gold, asset.name + ' · 人工标记周期或配置变化', true);
+      if (asset.category === 'gold' && latest?.trigger === '黄金周期或配置变化') listItem(gold, asset.name + ledgerT(' · 人工标记周期或配置变化'), true);
     }
-    if (!stock.children.length) listItem(stock,'当前可用持仓收益率暂无股票评估提醒。');
-    if (!fund.children.length) listItem(fund,'当前可用持仓收益率暂无非黄金基金提醒。');
+    if (!stock.children.length) listItem(stock,ledgerT('当前可用持仓收益率暂无股票评估提醒。'));
+    if (!fund.children.length) listItem(fund,ledgerT('当前可用持仓收益率暂无非黄金基金提醒。'));
     const goldWeight = weight(sum(byCategory('gold'),'value'));
-    if (goldWeight >= state.limits.gold) listItem(gold,'直接黄金 ' + pct(goldWeight) + '，达到配置复核阈值。', true);
-    if (!gold.children.length) listItem(gold,'当前配置低于提醒阈值。');
+    if (goldWeight >= state.limits.gold) listItem(gold,ledgerT('直接黄金 ') + pct(goldWeight) + ledgerT('，达到配置复核阈值。'), true);
+    if (!gold.children.length) listItem(gold,ledgerT('当前配置低于提醒阈值。'));
   }
   function renderSnapshots() {
     const byDate = new Map(state.dailyHistory.map(item => [item.date,{date:item.date,value:item.total,automatic:true}]));
@@ -1403,23 +2301,23 @@ function onlineRow(asset) {
     document.dispatchEvent(new CustomEvent('portfolio-baseline-updated',{detail:onlineBaseline}));
     const list = byId('snapshotList');
     list.replaceChildren();
-    snapshots.forEach(item => listItem(list, item.date + ' · ' + fmt(item.value) + (item.date === chronological[0]?.date ? ' · 原始快照' : item.automatic ? ' · 持仓快照' : ' · 总资产记录')));
+    snapshots.forEach(item => listItem(list, item.date + ' · ' + fmt(item.value) + (item.date === chronological[0]?.date ? ledgerT(' · 原始快照') : item.automatic ? ledgerT(' · 持仓快照') : ledgerT(' · 总资产记录'))));
     let peak = 0;
     let drawdown = 0;
     for (const item of [...snapshots].reverse()) {
       peak = Math.max(peak,item.value);
       if (peak > 0) drawdown = Math.max(drawdown,(peak-item.value)/peak*100);
     }
-    byId('snapshotStats').textContent = '已录入 ' + snapshots.length + ' 期 · 历史最高账户价值 ' +
-      (snapshots.length >= 2 ? fmt(peak) : '待更新') + ' · 最大回撤 ' +
-      (snapshots.length >= 3 && peak > 0 ? pct(drawdown) : '暂无足够历史数据');
+    byId('snapshotStats').textContent = ledgerT('已录入 ') + snapshots.length + ledgerT(' 期 · 历史最高账户价值 ') +
+      (snapshots.length >= 2 ? fmt(peak) : ledgerT('待更新')) + ledgerT(' · 最大回撤 ') +
+      (snapshots.length >= 3 && peak > 0 ? pct(drawdown) : ledgerT('暂无足够历史数据'));
     const historyRows=byId('dailyHistoryRows');
     historyRows.replaceChildren();
     byId('dailyHistoryEmpty').hidden=state.dailyHistory.length>0;
     for (const record of [...state.dailyHistory].sort((a,b)=>b.date.localeCompare(a.date))) {
       for (const holding of record.holdings) {
         const row=document.createElement('tr');
-        const values=[record.date,holding.name,holding.qty===null?'—':String(holding.qty),holding.price===null?'—':fmt(holding.price),fmt(holding.value),holding.cost===null?'—':fmt(holding.cost),holding.pnl===null?'—':fmt(holding.pnl),(holding.marketDate||'日期待更新')+(holding.source?' · '+holding.source:'')];
+        const values=[record.date,holding.category==='cash'?ledgerT(holding.name):holding.name,holding.qty===null?'—':String(holding.qty),holding.price===null?'—':fmt(holding.price),fmt(holding.value),holding.cost===null?'—':fmt(holding.cost),holding.pnl===null?'—':fmt(holding.pnl),(holding.marketDate||ledgerT('日期待更新'))+(holding.source?' · '+ledgerT(holding.source):'')];
         values.forEach((value,index)=>{const cell=document.createElement('td');cell.textContent=value;if(index>=2&&index<=6)cell.className='num';row.append(cell);});
         historyRows.append(row);
       }
@@ -1446,26 +2344,26 @@ function onlineRow(asset) {
       return capital>0 ? {pnl:record.total-capital,rate:(record.total-capital)/capital*100} : null;
     });
     const rateAt = index => totals[index] && totals[index-1] ? totals[index].rate-totals[index-1].rate : null;
-    const signed = (value,format) => value===null ? '暂无可比数据' : (value>0?'+':'')+format(value);
+    const signed = (value,format) => value===null ? ledgerT('暂无可比数据') : (value>0?'+':'')+format(value);
     const tip = byId('dailyTrendTip');
     tip.hidden = true;
     const comparisons = byId('dailyChanges');
     comparisons.replaceChildren();
     for (let i = points.length - 1; i > 0; i--) {
       const change = points[i].value - points[i-1].value;
-      const row = element('li',points[i].date + ' 较 ' + points[i-1].date + ' · ' + (change > 0 ? '+' : '') + fmt(change));
+      const row = element('li',points[i].date + ledgerT(' 较 ') + points[i-1].date + ' · ' + (change > 0 ? '+' : '') + fmt(change));
       row.classList.toggle('pos',change > 0);
       row.classList.toggle('neg',change < 0);
       comparisons.append(row);
     }
     canvas.hidden = points.length < 2;
-    caption.textContent = '至少两天的刷新记录才显示趋势。';
+    caption.textContent = ledgerT('至少两天的刷新记录才显示趋势。');
     if (canvas.hidden) return;
     const latest = points.at(-1);
     const previous = points.at(-2);
     const change = latest.value - previous.value;
-    caption.textContent = latest.date + ' 较 ' + previous.date + ' · 持仓盈亏变化 ' +
-      (change > 0 ? '+' : '') + fmt(change) + ' · 按已知成本汇总，交易也会影响变化。';
+    caption.textContent = latest.date + ledgerT(' 较 ') + previous.date + ledgerT(' · 持仓盈亏变化 ') +
+      (change > 0 ? '+' : '') + fmt(change) + ledgerT(' · 按已知成本汇总，交易也会影响变化。');
     const ctx = canvas.getContext('2d');
     const low = Math.min(...points.map(point=>point.value));
     const high = Math.max(...points.map(point=>point.value));
@@ -1501,16 +2399,16 @@ function onlineRow(asset) {
         tip.hidden = true;
         return;
       }
-      tip.textContent = points[nearest].date + '\n账户累计收益率 ' + signed(totals[nearest]?.rate ?? null,pct) +
-        '\n当期变化 ' + signed(rateAt(nearest),v=>v.toFixed(2)+'%') +
-        '\n今日证券涨跌 ' + byId('overviewTodayRate').textContent;
+      tip.textContent = points[nearest].date + ledgerT('\n账户累计收益率 ') + signed(totals[nearest]?.rate ?? null,pct) +
+        ledgerT('\n当期变化 ') + signed(rateAt(nearest),v=>v.toFixed(2)+'%') +
+        ledgerT('\n今日证券涨跌 ') + byId('overviewTodayRate').textContent;
       tip.hidden = false;
       tip.style.left = Math.max(0,Math.min(point.x/canvas.width*bounds.width+9,bounds.width-tip.offsetWidth))+'px';
       tip.style.top = Math.max(0,point.y/canvas.height*bounds.height-tip.offsetHeight-8)+'px';
     };
     ctx.fillStyle = getComputedStyle(caption).color;
     ctx.font = '14px system-ui';
-    ctx.fillText(points[0].date+' · 原始快照',16,186);
+    ctx.fillText(points[0].date+ledgerT(' · 原始快照'),16,186);
     ctx.textAlign = 'right';
     ctx.fillText(latest.date,724,186);
     ctx.textAlign = 'left';
@@ -1532,7 +2430,7 @@ function onlineRow(asset) {
     const capital=eventCapital;
     const dailyHistory=[...state.dailyHistory.filter(record=>record.date!==date),
       {date,capturedAt:now.toISOString(),total,capital,holdings}].sort((a,b)=>a.date.localeCompare(b.date));
-    save({...state,dailyHistory},'今日行情与持仓快照已保存。');
+    save({...state,dailyHistory},ledgerT('今日行情与持仓快照已保存。'));
     renderSnapshots();
   }
   document.addEventListener('portfolio-daily-history',event=>saveDailyHistory(event.detail?.entries,event.detail?.capital));
@@ -1542,22 +2440,22 @@ function onlineRow(asset) {
   byId('riskLimits').addEventListener('submit',event => {
     event.preventDefault();
     const limits = Object.fromEntries([...new FormData(event.target)].map(([key,value]) => [key,Number(value)]));
-    const persisted = save({...state,limits},'风险阈值已更新。');
+    const persisted = save({...state,limits},ledgerT('风险阈值已更新。'));
     renderRisk();
     renderDiscipline();
-    alert(persisted ? '风险阈值已更新。' : '风险阈值已更新。请导出备份以保留变更。');
+    alert(persisted ? ledgerT('风险阈值已更新。') : ledgerT('风险阈值已更新。请导出备份以保留变更。'));
   });
   byId('snapshotForm').addEventListener('submit',event => {
     event.preventDefault();
     const {date,value} = Object.fromEntries(new FormData(event.target));
     try {
       const next = validate({...state,snapshots:[...state.snapshots,{date,value:Number(value)}]});
-      const persisted = save(next,'历史快照已添加。');
+      const persisted = save(next,ledgerT('历史快照已添加。'));
       event.target.reset();
       renderSnapshots();
-      if (!persisted) alert('历史快照已添加。请导出备份以保留变更。');
+      if (!persisted) alert(ledgerT('历史快照已添加。请导出备份以保留变更。'));
     } catch (error) {
-      alert(error.message + '。每个日期只保留一条快照。');
+      alert(error.message + ledgerT('。每个日期只保留一条快照。'));
     }
   });
 
@@ -1568,7 +2466,7 @@ function onlineRow(asset) {
     if (input.tagName === 'INPUT') input.type = type;
     input.name = name;
     if (type === 'text' || type === 'textarea') input.maxLength = 12000;
-    for (const option of choices) input.add(new Option(option,option));
+    for (const option of choices) input.add(new Option(ledgerT(option),option));
     label.append(input);
     parent.append(label);
     return input;
@@ -1578,17 +2476,17 @@ function onlineRow(asset) {
     card.dataset.category = asset.category;
     const summary = element('summary');
     const meta = element('small');
-    summary.append(element('strong',asset.name), meta);
-    const rate = asset.rate === null ? '暂无可靠持仓收益率' : '持仓收益率 ' + pct(asset.rate);
-    const line = element('p', '市值 ' + fmt(asset.value) + ' · 占比 ' + pct(weight(asset.value)));
+    summary.append(element('strong',asset.category==='cash' ? ledgerT(asset.name) : asset.name), meta);
+    const rate = asset.rate === null ? ledgerT('暂无可靠持仓收益率') : ledgerT('持仓收益率 ') + pct(asset.rate);
+    const line = element('p', ledgerT('市值 ') + fmt(asset.value) + ledgerT(' · 占比 ') + pct(weight(asset.value)));
     if (asset.category !== 'cash') line.append(' · ',element('span',rate,asset.rate < 0 ? 'neg' : asset.rate > 0 ? 'pos' : 'muted'));
     const form = element('form', undefined, 'v2-fields');
-    addField(form,'date','记录日期','date').required = true;
-    const note = addField(form,'detail','记录','textarea');
-    note.placeholder = '写下你的观察、操作或想法';
+    addField(form,'date',ledgerT('记录日期'),'date').required = true;
+    const note = addField(form,'detail',ledgerT('记录'),'textarea');
+    note.placeholder = ledgerT('写下你的观察、操作或想法');
     note.required = true;
-    const submit = element('button','保存为新记录','btn dark');
-    const reset = element('button','新建记录','btn');
+    const submit = element('button',ledgerT('保存为新记录'),'btn dark');
+    const reset = element('button',ledgerT('新建记录'),'btn');
     reset.type = 'button';
     form.append(submit,reset);
     const history = element('div');
@@ -1606,24 +2504,24 @@ function onlineRow(asset) {
         form.elements.detail.value = '';
       }
       editing = edit ? record.id : '';
-      submit.textContent = edit ? '保存修改' : '保存为新记录';
+      submit.textContent = edit ? ledgerT('保存修改') : ledgerT('保存为新记录');
     }
     function refreshHistory() {
       const records = ordered(state.reviews[asset.id] ?? []);
-      meta.textContent = records.length ? '最近记录 · ' + records[0].date : '暂无记录';
-      history.replaceChildren(element('h3', '历史记录 · ' + records.length));
+      meta.textContent = records.length ? ledgerT('最近记录 · ') + records[0].date : ledgerT('暂无记录');
+      history.replaceChildren(element('h3', ledgerT('历史记录 · ') + records.length));
       for (const record of records) {
         const detail = element('details',undefined,'v2-history');
-        detail.append(element('summary', record.date + (record.type === types[0] ? '' : ' · ' + record.type)));
+        detail.append(element('summary', record.date + (record.type === types[0] ? '' : ' · ' + ledgerT(record.type))));
         const text = [
-          ['观察方向',record.topic], ['下次复核',record.next], ['评估事由',record.trigger === '无' ? '' : record.trigger],
-          ['基本面或市场变化',record.changes], ['持有逻辑',record.logic], ['决定理由',record.reason], ['',record.detail]
+          [ledgerT('观察方向'),record.topic], [ledgerT('下次复核'),record.next], [ledgerT('评估事由'),record.trigger === '无' ? '' : ledgerT(record.trigger)],
+          [ledgerT('基本面或市场变化'),record.changes], [ledgerT('持有逻辑'),record.logic], [ledgerT('决定理由'),record.reason], ['',record.detail]
         ];
         if (asset.category === 'stocks') for (const [key,title] of Object.entries(dimensions)) {
           text.push([title,[record[key],record[key+'Date'],record[key+'Source']].filter(Boolean).join(' · ') ]);
         }
         const content = element('div',text.filter(([,value]) => value).map(([label,value]) => (label ? label + ' · ' : '') + value).join('\n'));
-        const edit = element('button','编辑此记录','btn v2-edit');
+        const edit = element('button',ledgerT('编辑此记录'),'btn v2-edit');
         edit.type = 'button';
         edit.addEventListener('click',() => { fill(record,true); form.elements.date.focus(); });
         detail.append(content,edit);
@@ -1638,18 +2536,18 @@ function onlineRow(asset) {
       const id = editing || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
       fields.detail = fields.detail.trim();
       if (!fields.detail) {
-        feedback.textContent = '请填写记录内容。';
+        feedback.textContent = ledgerT('请填写记录内容。');
         return;
       }
       const previous = (state.reviews[asset.id] ?? []).find(item => item.id === editing);
       const record = {...empty, type:types[0], decision:decisions[0], trigger:triggers[0], ...previous, ...fields, id};
       if (!validRecord(record)) {
-        feedback.textContent = '请核对记录日期和分析字段。';
+        feedback.textContent = ledgerT('请核对记录日期和分析字段。');
         return;
       }
       const list = (state.reviews[asset.id] ?? []).filter(item => item.id !== id);
-      const persisted = save({...state,reviews:{...state.reviews,[asset.id]:[...list,record]}},'持仓记录已保存。');
-      feedback.textContent = persisted ? '记录已保存。' : '记录暂存于本页，请导出 JSON。';
+      const persisted = save({...state,reviews:{...state.reviews,[asset.id]:[...list,record]}},ledgerT('持仓记录已保存。'));
+      feedback.textContent = persisted ? ledgerT('记录已保存。') : ledgerT('记录暂存于本页，请导出 JSON。');
       refreshHistory();
       renderDiscipline();
       fill();
@@ -1672,7 +2570,7 @@ function onlineRow(asset) {
     const url = URL.createObjectURL(blob);
     const link = element('a');
     link.href = url;
-    link.download = '投资全景账本备份_' + dateToday() + '.json';
+    link.download = ledgerT('投资全景账本备份_') + dateToday() + '.json';
     document.body.append(link);
     link.click();
     link.remove();
@@ -1684,12 +2582,12 @@ function onlineRow(asset) {
     const file = input.files[0];
     if (!file) return;
     try {
-      if (file.size>5_000_000) throw Error('备份文件过大');
+      if (file.size>5_000_000) throw Error(ledgerT('备份文件过大'));
       const raw = JSON.parse(await file.text());
       const incoming = validate(raw);
       const portfolio = raw.portfolio ? window.onlinePortfolio.validate(raw.portfolio) : null;
       if (portfolio && window.onlinePortfolio.hasData() &&
-          !confirm('导入会替换当前持仓、现金及成交记录。历史快照和记录将按日期合并。确认导入？')) return;
+          !confirm(ledgerT('导入会替换当前持仓、现金及成交记录。历史快照和记录将按日期合并。确认导入？'))) return;
       const reviews = {...state.reviews};
       let conflicts = 0;
       for (const [id,list] of Object.entries(incoming.reviews)) {
@@ -1715,10 +2613,10 @@ function onlineRow(asset) {
       }
       const next = validate({...incoming,reviews,snapshots:[...snapshots.values()],dailyHistory:[...dailyHistory.values()]});
       if (portfolio) window.onlinePortfolio.restore(portfolio);
-      save(next,'备份已合并，风险阈值使用备份设置。' + (conflicts ? '保留本地版本的冲突项 ' + conflicts + ' 条。' : ''));
+      save(next,ledgerT('备份已合并，风险阈值使用备份设置。') + (conflicts ? ledgerT('保留本地版本的冲突项 ') + conflicts + ledgerT(' 条。') : ''));
       render();
     } catch (error) {
-      status('导入失败 · ' + error.message);
+      status(ledgerT('导入失败 · ') + error.message);
     } finally {
       input.value = '';
     }
@@ -1733,7 +2631,7 @@ function onlineRow(asset) {
   document.addEventListener('portfolio-market-update',event=>{
     assets=event.detail.entries.map(classify);
     total=sum(assets,'value');
-    byId('riskPricingNote').textContent=event.detail.hasMarket?'动态行情与本地录入。':'按本地录入估值。';
+    byId('riskPricingNote').textContent=event.detail.hasMarket?ledgerT('动态行情与本地录入。'):ledgerT('按本地录入估值。');
     renderRisk();
     renderDiscipline();
     renderCards();
@@ -1745,7 +2643,7 @@ function onlineRow(asset) {
   const overview = document.getElementById('overview');
   const accounts = document.getElementById('accounts');
   const currency = new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'});
-  const money = value => value === null ? '待补录成本' : currency.format(value);
+  const money = value => value === null ? ledgerT('待补录成本') : currency.format(value);
   const pct = value => value === null ? '—' : value.toFixed(2)+'%';
   function setFinancial(cell, value, format=money) {
     cell.textContent = format(value);
@@ -1789,17 +2687,17 @@ function onlineRow(asset) {
 
     overview.querySelector('.big-num').textContent=money(total);
     document.getElementById('portfolioPricingNote').textContent =
-      detail.hasMarket ? '动态估值 · 含现金 · '+ detail.fallbackCount + ' 项使用录入值' 
-        : '本地录入估值 · 含现金';
+      detail.hasMarket ? ledgerT('动态估值 · 含现金 · ')+ detail.fallbackCount + ledgerT(' 项使用录入值')
+        : ledgerT('本地录入估值 · 含现金');
     document.getElementById('overviewMarketValue').textContent=money(total-cash);
     document.getElementById('overviewCash').textContent=money(cash);
     document.getElementById('overviewCapital').textContent=money(combined.capital);
     setFinancial(document.getElementById('overviewAccountDifference'),combined.pnl);
     setFinancial(document.getElementById('overviewAccountReturn'),combined.rate,pct);
     const baselineRate=originalSnapshot?.capital>0 ? (originalSnapshot.total/originalSnapshot.capital-1)*100 : null;
-    const signedPercent = value => value===null ? '待更新' : (value>0?'+':'')+pct(value);
+    const signedPercent = value => value===null ? ledgerT('待更新') : (value>0?'+':'')+pct(value);
     setFinancial(document.getElementById('overviewBaselineChange'),
-      combined.rate===null || baselineRate===null ? null : combined.rate-baselineRate,value=>value===null?'待更新':(value>0?'+':'')+value.toFixed(2)+'%');
+      combined.rate===null || baselineRate===null ? null : combined.rate-baselineRate,value=>value===null?ledgerT('待更新'):(value>0?'+':'')+value.toFixed(2)+'%');
     const holdings = assets.filter(asset=>asset.group!=='cash' && asset.qty!==0);
     const heldStocks = holdings.filter(asset=>asset.group==='stocks');
     const hasTodayReturn = asset => asset.quoteDate===detail.marketDate && Number.isFinite(asset.dailyChange);
@@ -1807,13 +2705,13 @@ function onlineRow(asset) {
     const priced = allReady ? holdings : heldStocks.filter(hasTodayReturn);
     const previousValue = priced.reduce((sum,asset)=>sum+asset.previousClose*asset.qty,0);
     const todayChange = previousValue>0 ? priced.reduce((sum,asset)=>sum+asset.dailyChange,0) : null;
-    setFinancial(document.getElementById('overviewTodayPnl'),todayChange,value=>value===null?'待更新':money(value));
+    setFinancial(document.getElementById('overviewTodayPnl'),todayChange,value=>value===null?ledgerT('待更新'):money(value));
     setFinancial(document.getElementById('overviewTodayRate'),todayChange===null?null:todayChange/previousValue*100,signedPercent);
     const missingQuantity = holdings.some(asset=>asset.qty==null);
     document.getElementById('overviewTodayPnlNote').textContent = allReady
-      ? '股票、基金及黄金按当日报价估算，现金不计入。'
-      : (priced.length ? '暂按股票估算（'+priced.length+'/'+heldStocks.length+' 项）。' : '等待当日可比股票行情。') +
-        (missingQuantity ? '补齐持仓份额或克数、且当日行情齐全后更新合计。' : '当日行情齐全后刷新更新合计。');
+      ? ledgerT('股票、基金及黄金按当日报价估算，现金不计入。')
+      : (priced.length ? ledgerT('暂按股票估算（')+priced.length+'/'+heldStocks.length+ledgerT(' 项）。') : ledgerT('等待当日可比股票行情。')) +
+        (missingQuantity ? ledgerT('补齐持仓份额或克数、且当日行情齐全后更新合计。') : ledgerT('当日行情齐全后刷新更新合计。'));
 
     const metrics=overview.querySelectorAll('.metrics .metric');
     [stocks,goldTotal,otherFunds].forEach((value,i)=>metrics[i].querySelector('.mini-number').textContent=money(value));
@@ -1822,9 +2720,9 @@ function onlineRow(asset) {
     const goldAssets=[...group('gold_acc'),...group('gold_etf')];
     const knownGold=goldAssets.filter(asset=>asset.pnl!==null);
     const goldPnl=knownGold.length ? sum(knownGold,'pnl') : null;
-    document.getElementById('goldOverviewPnl').textContent=goldPnl===null?'待更新':money(goldPnl);
+    document.getElementById('goldOverviewPnl').textContent=goldPnl===null?ledgerT('待更新'):money(goldPnl);
     document.getElementById('goldOverviewNote').textContent=knownGold.length<goldAssets.length
-      ? '（已知金额小计）':'';
+      ? ledgerT('（已知金额小计）'):'';
 
     document.getElementById('overviewStockPnl').textContent=money(stockPnl);
     document.getElementById('overviewOtherPnl').textContent=money(otherPnl);
@@ -1842,10 +2740,10 @@ function onlineRow(asset) {
       return colors[i]+' '+start+'% '+cursor+'%';
     });
     allocation.querySelector('.donut').style.background=total>0?'conic-gradient('+stops.join(',')+')':'var(--border)';
-    allocation.querySelector('.capture').textContent='直接黄金占账户 '+pct(share(goldTotal))+'。';
+    allocation.querySelector('.capture').textContent=ledgerT('直接黄金占账户 ')+pct(share(goldTotal))+'。';
 
-    breakdown.querySelector('.chart-title').textContent='盈亏与账户差额';
-    breakdown.querySelector('.chart-subtitle').textContent='条形长度按已知金额的绝对值占比绘制';
+    breakdown.querySelector('.chart-title').textContent=ledgerT('盈亏与账户差额');
+    breakdown.querySelector('.chart-subtitle').textContent=ledgerT('条形长度按已知金额的绝对值占比绘制');
     const differences=[sum([...group('gold_acc'),...group('gold_etf')],'pnl'),otherPnl,stockAccount.pnl];
     const scale=differences.reduce((total,value)=>total+Math.abs(value??0),0);
     breakdown.querySelectorAll('.loss-item').forEach((row,i)=>{
@@ -1855,7 +2753,7 @@ function onlineRow(asset) {
       row.querySelector('small').textContent=value===null?'—':pct(portion);
       row.querySelector('.loss-fill').style.width=portion+'%';
     });
-    breakdown.querySelector('.callout').textContent='证券账户差额 = 股票市值 + 可用现金 − 估算投入。';
+    breakdown.querySelector('.callout').textContent=ledgerT('证券账户差额 = 股票市值 + 可用现金 − 估算投入。');
 
     const rows=accounts.querySelectorAll('tbody tr, tfoot tr');
     [stockAccount,fundAccount,bankAccount,combined].forEach(({capital,value,pnl,rate},i)=>{
@@ -1865,9 +2763,9 @@ function onlineRow(asset) {
       setFinancial(cells[3],pnl);
       setFinancial(cells[4],rate,pct);
     });
-    rows[0].querySelector('.cell-note').textContent='含股票 '+money(stocks)+' 与现金 '+money(cash);
-    rows[2].querySelector('.cell-note').textContent='积存金按参考价估值';
-    accounts.querySelector('.callout').textContent='证券账户盈亏以累计投入或持仓成本与现金估算。';
+    rows[0].querySelector('.cell-note').textContent=ledgerT('含股票 ')+money(stocks)+ledgerT(' 与现金 ')+money(cash);
+    rows[2].querySelector('.cell-note').textContent=ledgerT('积存金按参考价估值');
+    accounts.querySelector('.callout').textContent=ledgerT('证券账户盈亏以累计投入或持仓成本与现金估算。');
   }
   document.addEventListener('portfolio-market-update',event=>update(event.detail));
   document.addEventListener('portfolio-baseline-updated',event=>{
@@ -1951,14 +2849,14 @@ function onlineRow(asset) {
   function endpoint(value) {
     if (!value) return '';
     const url=new URL(value);
-    if (url.protocol!=='https:' || url.username || url.password || url.search || url.hash) throw Error('行情服务地址须使用 HTTPS，且不能含凭据或参数。');
+    if (url.protocol!=='https:' || url.username || url.password || url.search || url.hash) throw Error(ledgerT('行情服务地址须使用 HTTPS，且不能含凭据或参数。'));
     return url.href.replace(/\/+$/,'');
   }
   function validatePortfolio(value) {
     const {holdings,cash,cashDate,trades,capital}=value ?? {};
     if (!Array.isArray(holdings) || holdings.length>100 || !Array.isArray(trades) || trades.length>10000 ||
         !Number.isFinite(cash) || cash<0 || (capital!==null && (!Number.isFinite(capital) || capital<0))) {
-      throw Error('账本格式无效。');
+      throw Error(ledgerT('账本格式无效。'));
     }
     const names=new Set();
     const clean=holdings.map(item=>{
@@ -1967,19 +2865,19 @@ function onlineRow(asset) {
           name==='证券账户可用现金' || !['stocks','other_fund','gold_etf','gold_acc'].includes(group) ||
           typeof code!=='string' || (code && !codePattern(group).test(code)) ||
           ![qty,price,basis].every(Number.isFinite) || qty<0 || price<0 ||
-          !Number.isFinite(qty*price) || (group==='stocks' && !Number.isInteger(qty))) throw Error('持仓格式无效或名称重复。');
+          !Number.isFinite(qty*price) || (group==='stocks' && !Number.isInteger(qty))) throw Error(ledgerT('持仓格式无效或名称重复。'));
       names.add(name);
       const quote=item.quote;
       const valid=quote && dateOk(quote.date) && Number.isFinite(quote.price) && quote.price>0;
       return {name,group,code,qty,price,basis,date:dateOk(date)?date:'',
         quote:valid?{date:quote.date,price:quote.price,previousClose:Number.isFinite(quote.previousClose)&&quote.previousClose>0?quote.previousClose:null,
-          source:typeof quote.source==='string'?quote.source.slice(0,80):'行情服务',cached:quote.cached===true}:null};
+          time:typeof quote.time==='string' && /^\d{2}:\d{2}:\d{2}$/.test(quote.time)?quote.time:'',source:typeof quote.source==='string'?quote.source.slice(0,80):'行情服务',cached:quote.cached===true}:null};
     });
     const cleanedTrades=trades.map(item=>{
       const {name,group,date,side,shares,price,fees,gross,net,cashChange,cashAfter}=item;
       if (typeof name!=='string' || !dateOk(date) || !['买入','卖出'].includes(side) ||
           ![shares,price,fees,gross,net].every(Number.isFinite) ||
-          (group==='stocks' && ![cashChange,cashAfter].every(Number.isFinite))) throw Error('成交记录格式无效。');
+          (group==='stocks' && ![cashChange,cashAfter].every(Number.isFinite))) throw Error(ledgerT('成交记录格式无效。'));
       return {name,group,date,side,shares,price,fees,gross,net,cashChange,cashAfter};
     });
     return {holdings:clean,cash,cashDate:dateOk(cashDate)?cashDate:'',trades:cleanedTrades,capital,endpoint:endpoint(value.endpoint),
@@ -2005,10 +2903,10 @@ function onlineRow(asset) {
     }
   } catch {
     storageReadable=false;
-    status.textContent='无法读取本地账本。请先导入有效备份。';
+    status.textContent=ledgerT('无法读取本地账本。请先导入有效备份。');
   }
   function persist(next,restore=false) {
-    if (!storageReadable && !restore) throw Error('原账本无法读取，请先导入备份。');
+    if (!storageReadable && !restore) throw Error(ledgerT('原账本无法读取，请先导入备份。'));
     const validated=validatePortfolio(next);
     localStorage.setItem(key,JSON.stringify(validated));
     book=validated;
@@ -2030,15 +2928,15 @@ function onlineRow(asset) {
     list.replaceChildren();
     for (const trade of [...book.trades].reverse()) {
       const row=document.createElement('li');
-      const units={stocks:'股',gold_acc:'克',other_fund:'份',gold_etf:'份'};
-      row.textContent=trade.date+' · '+trade.name+' '+trade.side+' '+trade.shares+' '+units[trade.group]+' · '+currency.format(trade.net);
-      if (trade.group==='stocks') row.append(' · 现金 '+(trade.cashChange>0?'+':'')+
-        currency.format(trade.cashChange)+' · 余额 '+currency.format(trade.cashAfter));
+      const units={stocks:ledgerT('股'),gold_acc:ledgerT('克'),other_fund:ledgerT('份'),gold_etf:ledgerT('份')};
+      row.textContent=trade.date+' · '+trade.name+' '+ledgerT(trade.side)+' '+trade.shares+' '+units[trade.group]+' · '+currency.format(trade.net);
+      if (trade.group==='stocks') row.append(ledgerT(' · 现金 ')+(trade.cashChange>0?'+':'')+
+        currency.format(trade.cashChange)+ledgerT(' · 余额 ')+currency.format(trade.cashAfter));
       list.append(row);
     }
     if (!list.children.length) {
       const row=document.createElement('li');
-      row.textContent='暂无成交记录';
+      row.textContent=ledgerT('暂无成交记录');
       list.append(row);
     }
   }
@@ -2054,17 +2952,17 @@ function onlineRow(asset) {
       const previousClose=dailyComparable?quote.previousClose:null;
       const dailyChange=previousClose!==null?(price-previousClose)*asset.qty:null;
       const dailyRate=previousClose!==null?(price/previousClose-1)*100:null;
-      const unit=asset.group==='stocks'?'股':asset.group==='gold_acc'?'克':'份';
+      const unit=asset.group==='stocks'?ledgerT('股'):asset.group==='gold_acc'?ledgerT('克'):ledgerT('份');
       editors.set(asset.name,{asset,code:asset.code});
       return {...asset,acct:accountName(asset.group),unit,price,value,pnl,dailyChange,dailyRate,previousClose,
         quoteDate:quote?.date,date:quote?.date ?? asset.date,fallback:!quote,
         rate:asset.basis>0?pnl/asset.basis*100:null,cost:asset.qty>0?asset.basis/asset.qty:null,
-        source:quote ? quote.source+(quote.cached?'（缓存）':'') : '手动录入',remark:''};
+        source:quote ? [quote.source,quote.time,quote.cached?'缓存':''].filter(Boolean).join(' · ') : '手动录入',remark:''};
     });
     const fullEntries=[...live,cashEntry()];
     entries.splice(0,entries.length,...fullEntries);
     renderCashLedger();
-    byId('marketSubtotal').textContent='已录入 '+live.length+' 项持仓 · 现金可手动更新';
+    byId('marketSubtotal').textContent=ledgerT('已录入 ')+live.length+ledgerT(' 项持仓 · 现金可手动更新');
     document.dispatchEvent(new CustomEvent('portfolio-market-update',{detail:{
       entries:fullEntries,editors,saveCash,saveStockTrade,editHolding,marketDate,
       hasMarket:live.some(asset=>!asset.fallback),fallbackCount:live.filter(asset=>asset.fallback).length,
@@ -2080,11 +2978,11 @@ function onlineRow(asset) {
   function saveStockTrade(editor,record) {
     const original=editor.asset;
     const position=book.holdings.find(asset=>asset.name===original.name);
-    if (!position || position.qty!==original.qty || position.basis!==original.basis) return '持仓已变化，请重新打开操作。';
+    if (!position || position.qty!==original.qty || position.basis!==original.basis) return ledgerT('持仓已变化，请重新打开操作。');
     const stock=original.group==='stocks';
     const cashChange=stock?(record.side==='买入'?-record.net:record.net):null;
     const cashAfter=stock?round(book.cash+cashChange):book.cash;
-    if (cashAfter<0) return '可用现金不足，请先核对证券账户现金。';
+    if (cashAfter<0) return ledgerT('可用现金不足，请先核对证券账户现金。');
     const holdings=book.holdings.map(asset=>asset===position?
       {...asset,qty:record.remaining,basis:record.basis,date:today()}:asset);
     const trade={...record,name:original.name,group:original.group,date:today(),cashChange,cashAfter};
@@ -2092,7 +2990,7 @@ function onlineRow(asset) {
       persist({...book,holdings,cash:cashAfter,cashDate:stock?today():book.cashDate,trades:[...book.trades,trade]});
     } catch (error) { return error.message; }
     syncHoldings(true);
-    status.textContent='成交与当天快照已保存。';
+    status.textContent=ledgerT('成交与当天快照已保存。');
     return true;
   }
   let lookupRequest=0;
@@ -2104,7 +3002,7 @@ function onlineRow(asset) {
     fields.name.readOnly=false;
     if (!book.endpoint || group==='gold_acc' || !codePattern(group).test(code)) return;
     const feedback=byId('onlineHoldingStatus');
-    feedback.textContent='正在核对证券代码…';
+    feedback.textContent=ledgerT('正在核对证券代码…');
     try {
       const url=new URL(book.endpoint+'/asset-name');
       url.searchParams.set('code',code);
@@ -2115,9 +3013,9 @@ function onlineRow(asset) {
       if (typeof name!=='string' || !name.trim() || name.length>80) throw Error();
       fields.name.value=name.trim();
       fields.name.readOnly=true;
-      feedback.textContent='资产名称已按行情代码校正。';
+      feedback.textContent=ledgerT('资产名称已按行情代码校正。');
     } catch {
-      if (request===lookupRequest && holdingDialog.open) feedback.textContent='暂时无法核对代码，可手动填写名称。';
+      if (request===lookupRequest && holdingDialog.open) feedback.textContent=ledgerT('暂时无法核对代码，可手动填写名称。');
     }
   }
   holdingForm.elements.code.addEventListener('input',()=>{
@@ -2129,13 +3027,13 @@ function onlineRow(asset) {
   let editing=null;
   function editHolding(asset=null) {
     if (topButton.disabled || byId('assetsTable').querySelector('.holding-editor')) {
-      status.textContent=topButton.disabled?'请等待行情刷新结束。':'请先保存或取消当前行操作。';
+      status.textContent=topButton.disabled?ledgerT('请等待行情刷新结束。'):ledgerT('请先保存或取消当前行操作。');
       return;
     }
     editing=asset?.name ?? null;
     holdingForm.reset();
     byId('onlineHoldingStatus').textContent='';
-    byId('onlineHoldingTitle').textContent=editing?'编辑持仓资料':'新增持仓';
+    byId('onlineHoldingTitle').textContent=editing?ledgerT('编辑持仓资料'):ledgerT('新增持仓');
     for (const field of holdingForm.elements) if (field.name && asset?.[field.name]!=null) field.value=asset[field.name];
     byId('deleteOnlineHolding').hidden=!editing;
     holdingDialog.showModal();
@@ -2144,12 +3042,12 @@ function onlineRow(asset) {
   byId('openAddHolding').onclick=()=>editHolding();
   byId('cancelOnlineHolding').onclick=()=>holdingDialog.close();
   byId('deleteOnlineHolding').onclick=()=>{
-    if (!editing || !confirm('从当前账本删除这项持仓？请用卖出功能登记实际成交。')) return;
+    if (!editing || !confirm(ledgerT('从当前账本删除这项持仓？请用卖出功能登记实际成交。'))) return;
     try {
       persist({...book,holdings:book.holdings.filter(asset=>asset.name!==editing)});
       holdingDialog.close();
       syncHoldings();
-      status.textContent='当前持仓已删除，历史快照仍保留。';
+      status.textContent=ledgerT('当前持仓已删除，历史快照仍保留。');
     } catch (error) { byId('onlineHoldingStatus').textContent=error.message; }
   };
   holdingForm.onsubmit=event=>{
@@ -2166,13 +3064,13 @@ function onlineRow(asset) {
       persist({...book,holdings});
       holdingDialog.close();
       syncHoldings();
-      status.textContent='持仓资料已保存。';
+      status.textContent=ledgerT('持仓资料已保存。');
     } catch (error) { byId('onlineHoldingStatus').textContent=error.message; }
   };
   byId('saveOnlineSnapshot').onclick=()=>{
-    if (!book.holdings.length && !book.cash) { status.textContent='请先录入持仓或现金。'; return; }
+    if (!book.holdings.length && !book.cash) { status.textContent=ledgerT('请先录入持仓或现金。'); return; }
     syncHoldings(true);
-    status.textContent='今日快照已保存。';
+    status.textContent=ledgerT('今日快照已保存。');
   };
   function fillConfig() {
     config.elements.capital.value=book.capital ?? '';
@@ -2185,43 +3083,48 @@ function onlineRow(asset) {
         endpoint:config.elements.endpoint.value.trim()});
       fillConfig();
       syncHoldings();
-      status.textContent='设置已保存在当前浏览器。';
+      status.textContent=ledgerT('设置已保存在当前浏览器。');
     } catch (error) { status.textContent=error.message; }
   };
-  async function refresh() {
+  async function refresh(stocksOnly=false) {
+    const requestedEndpoint=book.endpoint;
     if (button.disabled) return;
-    if (!book.endpoint) { status.textContent='请在「账户与行情设置」中填写 HTTPS 行情服务。'; return; }
-    if (byId('assetsTable').querySelector('.holding-editor')) { status.textContent='请先保存或取消当前行操作。'; return; }
-    const codes=[...new Set(book.holdings.filter(asset=>asset.qty>0 && asset.code).map(asset=>asset.code))];
-    if (!codes.length) { status.textContent='请先录入带有效证券代码的持仓。'; return; }
+    if (!book.endpoint) { status.textContent=ledgerT('请在「账户与行情设置」中填写 HTTPS 行情服务。'); return; }
+    if (byId('assetsTable').querySelector('.holding-editor')) { status.textContent=ledgerT('请先保存或取消当前行操作。'); return; }
+    const codes=[...new Set(book.holdings.filter(asset=>asset.qty>0 && asset.code && (!stocksOnly || asset.group==='stocks')).map(asset=>asset.code))];
+    if (!codes.length) { status.textContent=ledgerT('请先录入带有效证券代码的持仓。'); return; }
     button.disabled=topButton.disabled=true;
-    topButton.textContent='刷新中…';
-    setRefreshAnimation('loading');
-    status.textContent='正在读取行情…';
+    topButton.textContent=ledgerT('刷新中…');
+    if (!stocksOnly) setRefreshAnimation('loading');
+    status.textContent=stocksOnly?ledgerT('正在更新股票报价…'):ledgerT('正在读取行情…');
     try {
-      const url=new URL(book.endpoint+'/market-quotes');
+      const url=new URL(requestedEndpoint+'/market-quotes');
       url.searchParams.set('codes',codes.join(','));
       const response=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
         signal:AbortSignal.timeout(30000)});
       if (!response.ok) throw Error();
       const data=await response.json();
       if (!data.quotes || !Array.isArray(data.errors)) throw Error();
+      if(book.endpoint!==requestedEndpoint) return;
       let received=0;
       const holdings=book.holdings.map(asset=>{
+        if (!codes.includes(asset.code) || (stocksOnly && asset.group!=='stocks')) return asset;
         const item=Object.hasOwn(data.quotes,asset.code)?data.quotes[asset.code]:null;
         if (!item || !dateOk(item.date) || !Number.isFinite(item.price) || item.price<=0 ||
-            asset.quote?.date>item.date) return asset;
+            asset.quote?.date>item.date ||
+            (asset.quote?.date===item.date && asset.quote.time && (!item.time || item.time<asset.quote.time))) return asset;
         const cached=data.errors.includes(asset.code);
         if (!cached) received++;
         return {...asset,quote:{...item,cached}};
       });
       persist({...book,holdings});
-      syncHoldings(received>0);
-      setRefreshAnimation('updated');
-      status.textContent=received?'有效刷新 '+received+' 项，已保存当天快照。':'未收到新行情，保留已有报价。';
+      syncHoldings(!stocksOnly && received>0);
+      if (!stocksOnly) setRefreshAnimation('updated');
+      status.textContent=received ? (stocksOnly?ledgerT('股票报价已刷新 ')+received+ledgerT(' 项。'):ledgerT('有效刷新 ')+received+ledgerT(' 项，已保存当天快照。'))
+        : ledgerT('未收到新行情，保留已有报价。');
     } catch {
       setRefreshAnimation('idle');
-      status.textContent='行情刷新失败，已保留现有数据。请检查服务地址及跨域设置。';
+      status.textContent=ledgerT('行情刷新失败，已保留现有数据。请检查服务地址及跨域设置。');
     } finally {
       button.disabled=topButton.disabled=false;
       topButton.textContent=originalTopLabel;
@@ -2231,14 +3134,14 @@ function onlineRow(asset) {
     hasAppliedAI:id=>book.aiReceipts.includes(id),
     commitChanges(expected,next,requestId) {
       if (holdingDialog.open || topButton.disabled || byId('assetsTable').querySelector('.holding-editor')) {
-        throw Error('请先结束持仓编辑或等待行情刷新完成。');
+        throw Error(ledgerT('请先结束持仓编辑或等待行情刷新完成。'));
       }
       const stored=localStorage.getItem(key);
       const current=stored ? validatePortfolio(JSON.parse(stored)) : book;
       if (JSON.stringify(current)!==JSON.stringify(book) || JSON.stringify(window.onlinePortfolio.export())!==expected) {
-        throw Error('账本已变化，请重新生成预览。若在其他标签页修改过，请先刷新页面。');
+        throw Error(ledgerT('账本已变化，请重新生成预览。若在其他标签页修改过，请先刷新页面。'));
       }
-      if (book.aiReceipts.includes(requestId)) throw Error('此任务已入账。');
+      if (book.aiReceipts.includes(requestId)) throw Error(ledgerT('此任务已入账。'));
       persist({...next,endpoint:book.endpoint,aiReceipts:[...book.aiReceipts,requestId]});
       syncHoldings(true);
     },
@@ -2247,13 +3150,23 @@ function onlineRow(asset) {
     validate:validatePortfolio,
     restore(value) { persist({...value,endpoint:book.endpoint},true); fillConfig(); syncHoldings(); }
   };
-  topButton.addEventListener('click',refresh);
+  topButton.addEventListener('click',()=>refresh());
   fillConfig();
   syncHoldings();
   if (book.endpoint && book.holdings.some(asset=>asset.qty>0 && asset.code)) refresh();
   setInterval(()=>{
     if (book.endpoint && book.holdings.some(asset=>asset.qty>0 && asset.code)) refresh();
   },60*60*1000);
+  const marketClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',weekday:'short',
+    hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  function refreshIntradayStocks() {
+    if (document.hidden || !book.endpoint || !book.holdings.some(asset=>asset.group==='stocks' && asset.qty>0 && asset.code)) return;
+    const clock=Object.fromEntries(marketClock.formatToParts(new Date()).map(({type,value})=>[type,value]));
+    if (clock.weekday==='Sat' || clock.weekday==='Sun') return;
+    const minute=Number(clock.hour)*60+Number(clock.minute);
+    if ((minute>=570 && minute<=690) || (minute>=780 && minute<=900)) refresh(true);
+  }
+  setInterval(refreshIntradayStocks,60000);
 })();
 </script>
 
@@ -2263,7 +3176,7 @@ function onlineRow(asset) {
   const root = document.documentElement;
   function updateToggle() {
     const hidden = root.dataset.privacy === 'hidden';
-    toggle.textContent = hidden ? '显示数据' : '隐藏数据';
+    toggle.textContent = hidden ? ledgerT('显示数据') : ledgerT('隐藏数据');
     toggle.setAttribute('aria-pressed', String(hidden));
   }
   toggle.addEventListener('click', () => {
@@ -2282,14 +3195,14 @@ function onlineRow(asset) {
 <script>
 (() => {
   const clock = document.getElementById('headerToday');
-  const format = new Intl.DateTimeFormat('zh-CN', {
+  const format = new Intl.DateTimeFormat(ledgerEnglish?'en-GB':'zh-CN', {
     timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit',
     hour:'2-digit', minute:'2-digit', hourCycle:'h23'
   });
   function updateClock() {
     const now = new Date();
     clock.dateTime = now.toISOString();
-    clock.textContent = '北京时间 · ' + format.format(now);
+    clock.textContent = ledgerT('北京时间 · ') + format.format(now);
   }
   updateClock();
   setInterval(updateClock, 1000);
@@ -2313,22 +3226,25 @@ function onlineRow(asset) {
 (() => {
   const key = 'investment-panorama-online-pin';
   const dialog = document.getElementById('portfolioLockDialog');
+  ledgerLocalize(dialog);
   const pin = document.getElementById('portfolioPin');
   const status = document.getElementById('portfolioLockStatus');
   const cancel = document.getElementById('portfolioLockCancel');
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn';
-  button.textContent = '锁屏';
-  button.title = '快捷键：Option + Q（Windows：Alt + Q）';
+  button.textContent = ledgerT('锁屏');
+  button.title = ledgerT('快捷键：Option + Q（Windows：Alt + Q）');
   button.setAttribute('aria-keyshortcuts','Alt+Q');
   document.querySelector('.actions').append(button);
   const changeButton = document.createElement('button');
   changeButton.type = 'button';
   changeButton.className = 'btn';
-  changeButton.textContent = '修改密码';
+  changeButton.textContent = ledgerT('修改密码');
   button.after(changeButton);
   const newPin = document.getElementById('portfolioNewPin');
+  const isIntro=document.documentElement.hasAttribute('data-intro');
+  let entering = !isIntro;
   let changing = false;
   let saved = null;
   let previousFocus;
@@ -2340,6 +3256,7 @@ function onlineRow(asset) {
     try { sessionStorage.setItem(key,locked?'locked':'open'); } catch {}
   }
   function close() {
+    entering=false;
     flag(false);
     dialog.close();
     document.documentElement.classList.remove('portfolio-locked');
@@ -2352,16 +3269,16 @@ function onlineRow(asset) {
     newPin.disabled = !changing;
     newPin.required = changing;
     newPin.parentElement.hidden = !changing;
-    document.getElementById('portfolioLockTitle').textContent = changing ? '修改密码' : '页面已锁定';
+    document.getElementById('portfolioLockTitle').textContent = entering ? (saved ? ledgerT('解锁投资账本') : ledgerT('设置账本密码')) : changing ? ledgerT('修改密码') : ledgerT('页面已锁定');
     previousFocus = document.activeElement;
     status.textContent = '';
     pin.value = '';
-    document.getElementById('portfolioPinLabel').textContent = changing ? '输入原密码' : saved ? '输入密码' : '设置 3–5 位字母或数字';
+    document.getElementById('portfolioPinLabel').textContent = changing ? ledgerT('输入原密码') : saved ? ledgerT('输入密码') : ledgerT('设置 3–5 位字母或数字');
     const submit = dialog.querySelector('[type=submit]');
     submit.hidden = Boolean(saved) && !changing;
-    submit.textContent = changing ? '保存新密码' : '设置并锁定';
-    cancel.hidden = Boolean(saved) && !changing;
-    cancel.textContent = changing ? '取消' : '取消设置';
+    submit.textContent = entering ? ledgerT('设置密码并进入') : changing ? ledgerT('保存新密码') : ledgerT('设置并锁定');
+    cancel.hidden = !entering && Boolean(saved) && !changing;
+    cancel.textContent = entering ? ledgerT('返回首页') : changing ? ledgerT('取消') : ledgerT('取消设置');
     if (saved && !changing) flag(true);
     document.documentElement.classList.add('portfolio-locked');
     dialog.showModal();
@@ -2372,15 +3289,20 @@ function onlineRow(asset) {
   button.addEventListener('click',()=>lock());
   changeButton.addEventListener('click',()=>lock(true));
   document.addEventListener('keydown',event=>{
-    if (event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey && event.code==='KeyQ') {
+    if (!isIntro && event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey && event.code==='KeyQ') {
       event.preventDefault();
       lock();
     }
   });
-  cancel.addEventListener('click',close);
+  function dismiss() {
+    if (dialog.querySelector('[type=submit]').disabled) return;
+    if (entering) location.replace('./index.html');
+    else close();
+  }
+  cancel.addEventListener('click',dismiss);
   dialog.addEventListener('cancel',event=>{
     event.preventDefault();
-    if (!saved || changing) close();
+    if (entering || !saved || changing) dismiss();
   });
   let unlockAttempt = 0;
   pin.addEventListener('input',async ()=>{
@@ -2395,9 +3317,9 @@ function onlineRow(asset) {
       if (hash===saved.hash) {
         pin.value='';
         close();
-      } else if (value.length===5) status.textContent='密码不正确，请重试。';
+      } else if (value.length===5) status.textContent=ledgerT('密码不正确，请重试。');
     } catch {
-      if (attempt===unlockAttempt) status.textContent='当前浏览器无法验证密码。';
+      if (attempt===unlockAttempt) status.textContent=ledgerT('当前浏览器无法验证密码。');
     }
   });
   dialog.querySelector('form').addEventListener('submit',async event=>{
@@ -2411,7 +3333,7 @@ function onlineRow(asset) {
       pin.value='';
       if (changing) {
         if (hash!==saved.hash) {
-          status.textContent='原密码不正确，请重试。';
+          status.textContent=ledgerT('原密码不正确，请重试。');
           return;
         }
         const replacementSalt = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
@@ -2425,20 +3347,21 @@ function onlineRow(asset) {
         localStorage.setItem(key,JSON.stringify(record));
         saved=record;
         changeButton.hidden=false;
+        if (entering) { close(); return; }
         flag(true);
         cancel.hidden=true;
         submit.hidden=true;
-        document.getElementById('portfolioPinLabel').textContent='输入密码';
-        status.textContent='密码已设置。';
+        document.getElementById('portfolioPinLabel').textContent=ledgerT('输入密码');
+        status.textContent=ledgerT('密码已设置。');
       }
     } catch {
-      status.textContent='当前浏览器无法保存或验证密码。';
+      status.textContent=ledgerT('当前浏览器无法保存或验证密码。');
     } finally {
       submit.disabled=false;
       if (dialog.open) pin.focus();
     }
   });
-  try { if (saved && sessionStorage.getItem(key)==='locked') lock(); } catch {}
+  if (entering) lock();
 })();
 </script>
 <script>
@@ -2473,14 +3396,14 @@ function onlineRow(asset) {
   form.onsubmit=event=>{
     event.preventDefault();
     const values=fields.map(field=>field.value.trim());
-    if(!valid(values)) { status.textContent='请填写两条投资提醒。'; return; }
+    if(!valid(values)) { status.textContent=ledgerT('请填写两条投资提醒。'); return; }
     try {
       localStorage.setItem(key,JSON.stringify(values));
       reminders=values;
       render();
       edit(false);
-      status.textContent='已保存到当前浏览器。';
-    } catch { status.textContent='当前浏览器无法保存，请重试。'; }
+      status.textContent=ledgerT('已保存到当前浏览器。');
+    } catch { status.textContent=ledgerT('当前浏览器无法保存，请重试。'); }
   };
   render();
 })();
@@ -2524,6 +3447,7 @@ function onlineRow(asset) {
 (() => {
   const byId=id=>document.getElementById(id);
   const dialog=byId('codexHandoffDialog');
+  ledgerLocalize(dialog);
   const launcher=byId('launchDesktopCodex');
   const link=byId('codexDesktopLink');
   const pathField=byId('aiProjectPath');
@@ -2596,7 +3520,7 @@ function onlineRow(asset) {
   }
   async function readJSON(folder,name,limit=200000) {
     const file=await (await folder.getFileHandle(name)).getFile();
-    if (file.size>limit) throw Error('结果文件过大。');
+    if (file.size>limit) throw Error(ledgerT('结果文件过大。'));
     const text=await file.text();
     return {text,value:JSON.parse(text)};
   }
@@ -2618,8 +3542,8 @@ function onlineRow(asset) {
     byId('verifyAIProject').hidden=!connection || !permitted || verified;
     launcher.disabled=!verified;
     share.disabled=!verified;
-    projectStatus.textContent=!connection?'尚未连接项目':!permitted?'已记住「'+connection.folder.name+'」，请恢复文件夹授权。':
-      !verified?'已选择「'+connection.folder.name+'」，请在 Codex 验证目录。':'已连接 · '+connection.path;
+    projectStatus.textContent=!connection?ledgerT('尚未连接项目'):!permitted?ledgerT('已记住「')+connection.folder.name+ledgerT('」，请恢复文件夹授权。'):
+      !verified?ledgerT('已选择「')+connection.folder.name+ledgerT('」，请在 Codex 验证目录。'):ledgerT('已连接 · ')+connection.path;
   }
   function resetResult() {
     pending=null;
@@ -2630,7 +3554,7 @@ function onlineRow(asset) {
     preview.hidden=true;
     preview.textContent='';
     resultCard.hidden=true;
-    notify.textContent='账本 AI 助手';
+    notify.textContent=ledgerT('账本 AI 助手');
   }
   function showDesktop(path,prompt,label) {
     const href='codex://threads/new?'+new URLSearchParams({path,prompt});
@@ -2642,7 +3566,7 @@ function onlineRow(asset) {
   async function selectProject(create) {
     if (working) return;
     if (!window.showDirectoryPicker) {
-      projectStatus.textContent='当前浏览器不支持文件夹连接，请用桌面 Chrome 或 Edge 打开此页面。';
+      projectStatus.textContent=ledgerT('当前浏览器不支持文件夹连接，请用桌面 Chrome 或 Edge 打开此页面。');
       return;
     }
     working=true;
@@ -2665,9 +3589,9 @@ function onlineRow(asset) {
       renderProject();
       pathField.focus();
       try { await saveConnection(); }
-      catch { projectStatus.textContent+=' 当前浏览器无法记住连接。'; }
+      catch { projectStatus.textContent+=ledgerT(' 当前浏览器无法记住连接。'); }
     } catch(error) {
-      if (error.name!=='AbortError') projectStatus.textContent='无法连接该文件夹，请选择可读写的目录。';
+      if (error.name!=='AbortError') projectStatus.textContent=ledgerT('无法连接该文件夹，请选择可读写的目录。');
     } finally { working=false; }
   }
   byId('createAIProject').onclick=()=>selectProject(true);
@@ -2677,14 +3601,14 @@ function onlineRow(asset) {
       permitted=await connection.folder.requestPermission({mode:'readwrite'})==='granted';
       renderProject();
       if (permitted) checkProject();
-    } catch { projectStatus.textContent='无法恢复授权，请重新添加项目。'; }
+    } catch { projectStatus.textContent=ledgerT('无法恢复授权，请重新添加项目。'); }
   };
   byId('verifyAIProject').onclick=async()=>{
     if (working || !connection || !permitted) return;
     const path=pathField.value.trim();
     if (!/^(?:\/|[A-Za-z]:[\\/])/.test(path) || /[\r\n]/.test(path) ||
         path.replace(/[\\/]+$/,'').split(/[\\/]/).at(-1)!==connection.folder.name) {
-      projectStatus.textContent='请输入所选项目的完整路径。';
+      projectStatus.textContent=ledgerT('请输入所选项目的完整路径。');
       return;
     }
     working=true;
@@ -2696,17 +3620,17 @@ function onlineRow(asset) {
       connection={...connection,path,challenge:{id,reply}};
       try { await saveConnection(); } catch {}
       showDesktop(path,'请先读取当前工作区内的 '+request+'。若找到且 id 为 '+id+'，在同一目录写入 '+reply+
-        '，内容为 '+JSON.stringify({version:2,id})+'。这是目录连接验证。如果找不到请求文件，请提示我检查路径。','在 Codex 验证目录');
-      projectStatus.textContent='验证任务已准备。点击下方链接，在 Codex 中确认发送。';
-    } catch(error) { projectStatus.textContent='无法准备验证：'+error.message; }
+        '，内容为 '+JSON.stringify({version:2,id})+'。这是目录连接验证。如果找不到请求文件，请提示我检查路径。',ledgerT('在 Codex 验证目录'));
+      projectStatus.textContent=ledgerT('验证任务已准备。点击下方链接，在 Codex 中确认发送。');
+    } catch(error) { projectStatus.textContent=ledgerT('无法准备验证：')+error.message; }
     finally { working=false; }
   };
   launcher.onclick=async()=>{
     if (working || !connection?.verified || !permitted) return;
     const old=storedTask();
     if (old && old.id!==seen && !window.onlinePortfolio.hasAppliedAI(old.id) &&
-        !confirm('上次任务仍在等待结果。要开始新的任务吗？')) return;
-    if (pending && !confirm('当前有未入账的变更。要开始新的任务吗？')) return;
+        !confirm(ledgerT('上次任务仍在等待结果。要开始新的任务吗？'))) return;
+    if (pending && !confirm(ledgerT('当前有未入账的变更。要开始新的任务吗？'))) return;
     working=true;
     launcher.disabled=true;
     try {
@@ -2733,9 +3657,9 @@ function onlineRow(asset) {
         '{"version":2,"requestId":"'+id+'","analysis":"可选分析正文","changes":{"add":[],"update":[]}}。'+
         'analysis 或 changes 可省略。add 项含 name、group、code、qty、price、basis；update 按名称匹配，可填写 qty、price、basis。'+
         '现金和累计投入分别为 changes.cash 和 changes.capital。数据不足先确认。';
-      showDesktop(connection.path,instruction,'打开桌面 Codex');
-      status.textContent=snapshotFile?'任务已准备。快照仅写入所选本地文件夹。':'任务已准备。';
-    } catch(error) { status.textContent='无法准备任务：'+error.message; }
+      showDesktop(connection.path,instruction,ledgerT('打开桌面 Codex'));
+      status.textContent=snapshotFile?ledgerT('任务已准备。快照仅写入所选本地文件夹。'):ledgerT('任务已准备。');
+    } catch(error) { status.textContent=ledgerT('无法准备任务：')+error.message; }
     finally { working=false; launcher.disabled=false; }
   };
   async function checkProject() {
@@ -2750,7 +3674,7 @@ function onlineRow(asset) {
         renderProject();
         link.hidden=true;
         try { await saveConnection(); }
-        catch { projectStatus.textContent+=' 当前浏览器无法记住连接。'; }
+        catch { projectStatus.textContent+=ledgerT(' 当前浏览器无法记住连接。'); }
         return;
       }
       if (!selected.verified) return;
@@ -2760,7 +3684,7 @@ function onlineRow(asset) {
       if (connection!==selected || storedTask()?.id!==task.id) return;
       if (value?.version!==2 || value.requestId!==task.id ||
           (!value.changes && !(typeof value.analysis==='string' && value.analysis.trim()))) {
-        status.textContent='结果格式或任务编号不匹配，请在 Codex 修正。';
+        status.textContent=ledgerT('结果格式或任务编号不匹配，请在 Codex 修正。');
         return;
       }
       if (seen===task.id && resultText===text) return;
@@ -2778,13 +3702,13 @@ function onlineRow(asset) {
       }
       if (value.changes && !(Object.keys(value.changes).length===0 && !preview.hidden) && !window.onlinePortfolio.hasAppliedAI(task.id)) {
         previewChanges(value.changes,task.id);
-      } else status.textContent=window.onlinePortfolio.hasAppliedAI(task.id)?'此任务的变更已入账。':'已收到 Codex 分析。';
-      notify.textContent=pending?'账本 AI · 有变更待核对':'账本 AI · 查看结果';
+      } else status.textContent=window.onlinePortfolio.hasAppliedAI(task.id)?ledgerT('此任务的变更已入账。'):ledgerT('已收到 Codex 分析。');
+      notify.textContent=pending?ledgerT('账本 AI · 有变更待核对'):ledgerT('账本 AI · 查看结果');
     } catch(error) {
       if (error.name==='NotAllowedError' && connection===selected) {
         permitted=false;
         renderProject();
-      } else if (error.name!=='NotFoundError') status.textContent='暂无法读取 Codex 结果：'+error.message;
+      } else if (error.name!=='NotFoundError') status.textContent=ledgerT('暂无法读取 Codex 结果：')+error.message;
     } finally { reading=false; }
   }
   byId('openCodexHandoff').onclick=()=>{
@@ -2792,7 +3716,7 @@ function onlineRow(asset) {
     checkProject();
   };
   byId('closeCodexHandoff').onclick=()=>dialog.close();
-  link.onclick=()=>{ status.textContent='请在桌面 Codex 核对并发送任务。返回页面后会自动检查结果。'; };
+  link.onclick=()=>{ status.textContent=ledgerT('请在桌面 Codex 核对并发送任务。返回页面后会自动检查结果。'); };
   window.addEventListener('focus',checkProject);
   document.addEventListener('visibilitychange',checkProject);
   setInterval(checkProject,3500);
@@ -2809,9 +3733,9 @@ function onlineRow(asset) {
     list.replaceChildren();
     apply.hidden=true;
     try {
-      if (!patch || typeof patch!=='object' || Array.isArray(patch)) throw Error('请输入 JSON 对象。');
+      if (!patch || typeof patch!=='object' || Array.isArray(patch)) throw Error(ledgerT('请输入 JSON 对象。'));
       const allowed=['add','update','cash','capital'];
-      if (Object.keys(patch).some(key=>!allowed.includes(key))) throw Error('变更字段与当前任务不符。');
+      if (Object.keys(patch).some(key=>!allowed.includes(key))) throw Error(ledgerT('变更字段与当前任务不符。'));
       const book=window.onlinePortfolio.export();
       const expected=JSON.stringify(book);
       const next=JSON.parse(expected);
@@ -2820,26 +3744,26 @@ function onlineRow(asset) {
       const additions=patch.add===undefined?[]:patch.add;
       const updates=patch.update===undefined?[]:patch.update;
       if (!Array.isArray(additions) || !Array.isArray(updates) || additions.length+updates.length>100) {
-        throw Error('持仓变更应为数组，最多 100 项。');
+        throw Error(ledgerT('持仓变更应为数组，最多 100 项。'));
       }
       const items=[...additions.map(item=>({item,adding:true})),...updates.map(item=>({item,adding:false}))];
       const seen=new Set();
-      const unitLabels={qty:'数量',price:'参考价',basis:'总成本'};
+      const unitLabels={qty:ledgerT('数量'),price:ledgerT('参考价'),basis:ledgerT('总成本')};
       for (const {item,adding} of items) {
-        if (!item || typeof item.name!=='string' || !item.name.trim() || seen.has(item.name)) throw Error('资产名称缺失或重复。');
+        if (!item || typeof item.name!=='string' || !item.name.trim() || seen.has(item.name)) throw Error(ledgerT('资产名称缺失或重复。'));
         seen.add(item.name);
         const target=next.holdings.find(asset=>asset.name===item.name);
         if (adding) {
-          if (target) throw Error('持仓已存在：'+item.name);
+          if (target) throw Error(ledgerT('持仓已存在：')+item.name);
           const {name,group,qty,price,basis}=item;
           let code=typeof item.code==='string'?item.code.trim().toLowerCase():'';
           if (group==='gold_acc') code='Au99.99';
           next.holdings.push({name,group,code,qty,price,basis,date});
-          changes.push('新增 '+name+' · 数量 '+qty+' · 参考价 '+price+' · 总成本 '+basis);
+          changes.push(ledgerT('新增 ')+name+ledgerT(' · 数量 ')+qty+ledgerT(' · 参考价 ')+price+ledgerT(' · 总成本 ')+basis);
         } else {
-          if (!target) throw Error('找不到持仓：'+item.name);
+          if (!target) throw Error(ledgerT('找不到持仓：')+item.name);
           for (const key of Object.keys(item).filter(key=>key!=='name')) {
-            if (!Object.hasOwn(unitLabels,key) || !Number.isFinite(item[key])) throw Error('持仓更新字段或数值无效。');
+            if (!Object.hasOwn(unitLabels,key) || !Number.isFinite(item[key])) throw Error(ledgerT('持仓更新字段或数值无效。'));
             const previous=key==='price' ? target.quote?.price ?? target.price : target[key];
             if (item[key]===previous) continue;
             changes.push(item.name+' · '+unitLabels[key]+' '+previous+' → '+item[key]);
@@ -2851,13 +3775,13 @@ function onlineRow(asset) {
       }
       for (const key of ['cash','capital']) {
         if (!Object.hasOwn(patch,key)) continue;
-        if (!Number.isFinite(patch[key])) throw Error('现金和累计投入必须填写明确金额。');
+        if (!Number.isFinite(patch[key])) throw Error(ledgerT('现金和累计投入必须填写明确金额。'));
         if (patch[key]===next[key]) continue;
-        changes.push((key==='cash'?'证券现金':'累计投入')+' '+(next[key] ?? '未填写')+' → '+patch[key]);
+        changes.push((key==='cash'?ledgerT('证券现金'):ledgerT('累计投入'))+' '+(next[key] ?? ledgerT('未填写'))+' → '+patch[key]);
         next[key]=patch[key];
         if (key==='cash') next.cashDate=date;
       }
-      if (!changes.length) throw Error('没有需要写入的变更。');
+      if (!changes.length) throw Error(ledgerT('没有需要写入的变更。'));
       const validated=window.onlinePortfolio.validate(next);
       for (const text of changes) {
         const row=document.createElement('li');
@@ -2866,8 +3790,8 @@ function onlineRow(asset) {
       }
       pending={expected,next:validated,requestId};
       apply.hidden=false;
-      status.textContent='请核对以上变更，确认后写入当前浏览器。';
-    } catch(error) { status.textContent='无法预览：'+error.message; }
+      status.textContent=ledgerT('请核对以上变更，确认后写入当前浏览器。');
+    } catch(error) { status.textContent=ledgerT('无法预览：')+error.message; }
   }
   apply.onclick=()=>{
     if (!pending) return;
@@ -2875,10 +3799,491 @@ function onlineRow(asset) {
       window.onlinePortfolio.commitChanges(pending.expected,pending.next,pending.requestId);
       pending=null;
       apply.hidden=true;
-      notify.textContent='账本 AI · 查看结果';
-      status.textContent='变更已写入本地账本，持仓和当天快照已更新。';
+      notify.textContent=ledgerT('账本 AI · 查看结果');
+      status.textContent=ledgerT('变更已写入本地账本，持仓和当天快照已更新。');
     } catch(error) { status.textContent=error.message; }
   };
+})();
+</script>
+<script>
+(() => {
+  if (!document.documentElement.hasAttribute('data-intro')) return;
+  const intro=document.getElementById('siteIntro');
+  const control=document.getElementById('introLanguage');
+  const topbar=intro.querySelector('.intro-topbar');
+  const updateTopbar=()=>topbar.classList.toggle('is-scrolled',window.scrollY>4);
+  window.addEventListener('scroll',updateTopbar,{passive:true});
+  window.addEventListener('pageshow',updateTopbar);
+  updateTopbar();
+  const labels=[...intro.querySelectorAll('[data-en]')].map(node=>({node,zh:node.textContent}));
+  const key=portfolioLanguageKey;
+  let english=false;
+  try { english=localStorage.getItem(key)==='en'; } catch {}
+  function render() {
+    intro.lang=english?'en':'zh-CN';
+    for (const link of intro.querySelectorAll('.intro-cta')) {
+      link.href=english?'?app=1&lang=en':'?app=1&lang=zh';
+    }
+    document.documentElement.lang=intro.lang;
+    document.title=english?'Portfolio Panorama':'投资全景';
+    control.textContent=english?'中文':'EN';
+    control.setAttribute('aria-label',english?'切换为中文':'Switch to English');
+    for (const {node,zh} of labels) node.textContent=english?node.dataset.en:zh;
+    intro.querySelector('nav').setAttribute('aria-label',english?'Introduction navigation':'介绍页导航');
+    intro.querySelector('figure').setAttribute('aria-label',english?'Ledger preview with sample data':'投资账本预览，数字为虚构示例');
+    intro.querySelector('.intro-chart').setAttribute('aria-label',english?'Illustrative seven-day account value trend':'虚构的七日账户上升趋势');
+    intro.dispatchEvent(new Event('intro-language-change'));
+  }
+  control.onclick=()=>{
+    english=!english;
+    try { localStorage.setItem(key,english?'en':'zh'); } catch {}
+    render();
+  };
+  render();
+})();
+</script>
+<script>
+(() => {
+  if (!document.documentElement.hasAttribute('data-intro')) return;
+  const canvas=document.getElementById('introHeroCurves');
+  const ctx=canvas?.getContext('2d');
+  if (!ctx) return;
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const series=[
+    {width:1.25,opacity:.31,phase:2.4,points:[.67,.61,.65,.48,.50,.39,.43,.26,.27,.13,.19]},
+    {width:1.15,opacity:.44,phase:1.1,points:[.81,.74,.76,.65,.69,.54,.46,.49,.34,.38,.27]},
+    {width:2,opacity:.92,phase:0,points:[.75,.68,.68,.56,.60,.41,.47,.34,.37,.18,.22]}
+  ];
+  let width=0,height=0,frame=0,ratio=1,visible=true;
+  let pointer=null, marker=null, lastDraw=0;
+  const intensity=series.map(()=>0);
+  const hero=canvas.closest('.intro-hero');
+  hero.addEventListener('pointermove',event=>{
+    if (event.pointerType==='touch') return;
+    pointer={x:event.clientX,y:event.clientY};
+    if(motion.matches && !frame) frame=requestAnimationFrame(tick);
+  },{passive:true});
+  hero.addEventListener('pointerleave',()=>{
+    pointer=null;
+    if(motion.matches && !frame) frame=requestAnimationFrame(tick);
+  });
+  function nearestPoint(points,target) {
+    if (!target) return null;
+    let nearest=null;
+    for(let i=0;i<points.length-1;i++) {
+      const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];
+      if(target.x<b[0]-26 || target.x>c[0]+26) continue;
+      const samples=Math.max(5,Math.ceil((c[0]-b[0])/14));
+      let previous=b;
+      for(let step=1;step<=samples;step++) {
+        const t=step/samples, u=1-t;
+        const sample=k=>u*u*u*b[k]+3*u*u*t*(b[k]+(c[k]-a[k])/6)+3*u*t*t*(c[k]-(d[k]-b[k])/6)+t*t*t*c[k];
+        const next=[sample(0),sample(1)];
+        const dx=next[0]-previous[0], dy=next[1]-previous[1];
+        const f=Math.max(0,Math.min(1,((target.x-previous[0])*dx+(target.y-previous[1])*dy)/(dx*dx+dy*dy || 1)));
+        const x=previous[0]+dx*f, y=previous[1]+dy*f;
+        const distance=(target.x-x)**2+(target.y-y)**2;
+        if(!nearest || distance<nearest.distance) nearest={x,y,distance};
+        previous=next;
+      }
+    }
+    return nearest;
+  }
+  function path(points) {
+    ctx.moveTo(points[0][0],points[0][1]);
+    for(let i=0;i<points.length-1;i++) {
+      const a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];
+      ctx.bezierCurveTo(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,
+        c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1]);
+    }
+  }
+  function draw(time) {
+    if(!width || !height) return;
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.clearRect(0,0,width,height);
+    ctx.lineCap='round';
+    ctx.lineJoin='round';
+    const t=motion.matches?0:time/1000;
+    const shift=Math.min(12,height*.03);
+    const curves=series.map(line=>({
+      line, points:line.points.map((y,i)=>[
+        i*width/(line.points.length-1),
+        (.06+y*.75)*height+Math.sin(t*.42+i*.49+line.phase)*shift
+      ])
+    }));
+    const elapsed=Math.min(64,Math.max(1,time-lastDraw));
+    const blend=motion.matches?1:1-Math.exp(-elapsed/65);
+    const fade=motion.matches?1:1-Math.exp(-elapsed/290);
+    lastDraw=time;
+    const bounds=pointer ? canvas.getBoundingClientRect() : null;
+    const target=bounds ? {x:pointer.x-bounds.left,y:pointer.y-bounds.top} : null;
+    let hovered=null;
+    if(target && target.x>=0 && target.x<=width && target.y>=0 && target.y<=height) {
+      curves.forEach((curve,index)=>{
+        const point=nearestPoint(curve.points,target);
+        const limit=marker?.index===index?26:21;
+        if(point && point.distance<=limit**2 && (!hovered || point.distance<hovered.point.distance)) hovered={index,point};
+      });
+    }
+    curves.forEach((curve,index)=>{
+      const {line,points}=curve;
+      const main=line.phase===0;
+      intensity[index]+=((hovered?.index===index?1:0)-intensity[index])*fade;
+      if(main) {
+        const fill=ctx.createLinearGradient(0,height*.22,0,height*.95);
+        fill.addColorStop(0,'#d9b77f29');
+        fill.addColorStop(1,'#d9b77f00');
+        ctx.beginPath();
+        path(points);
+        ctx.lineTo(width,height);
+        ctx.lineTo(0,height);
+        ctx.closePath();
+        ctx.fillStyle=fill;
+        ctx.fill();
+      }
+      const pulse=.5+Math.sin(t*.28+line.phase)*.18;
+      const stroke=ctx.createLinearGradient(0,0,width,0);
+      stroke.addColorStop(0,'#9a733f00');
+      stroke.addColorStop(pulse,'#e4c28b');
+      stroke.addColorStop(.84,main?'#f5efe4':'#c79e65');
+      stroke.addColorStop(1,'#c79e6500');
+      ctx.beginPath();
+      path(points);
+      ctx.globalAlpha=line.opacity+(1-line.opacity)*intensity[index];
+      ctx.strokeStyle=stroke;
+      ctx.lineWidth=line.width+intensity[index];
+      ctx.stroke();
+      if(main) {
+        const [x,y]=points[8];
+        ctx.beginPath();
+        ctx.arc(x,y,3.5,0,Math.PI*2);
+        ctx.fillStyle='#e4c28b';
+        ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    });
+    if(hovered) {
+      const {x,y}=hovered.point;
+      if(!marker || marker.alpha<.02) marker={x,y,alpha:0,index:hovered.index};
+      marker.x+=(x-marker.x)*blend;
+      marker.y+=(y-marker.y)*blend;
+      marker.index=hovered.index;
+    }
+    if(marker) {
+      marker.alpha+=((hovered?1:0)-marker.alpha)*fade;
+      if(marker.alpha<.015 && !hovered) { marker=null; return; }
+      const {x,y,alpha}=marker;
+      const radius=8+alpha*10;
+      const glow=ctx.createRadialGradient(x,y,1,x,y,radius);
+      glow.addColorStop(0,'#f5d9ad80');
+      glow.addColorStop(1,'#e4c28b00');
+      ctx.globalAlpha=alpha;
+      ctx.fillStyle=glow;
+      ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+      ctx.beginPath();
+      ctx.arc(x,y,3.5,0,Math.PI*2);
+      ctx.fillStyle='#f5efe4';
+      ctx.fill();
+      ctx.globalAlpha=1;
+    }
+  }
+  function tick(time) {
+    frame=0;
+    draw(time);
+    if(visible && !document.hidden && !motion.matches) frame=requestAnimationFrame(tick);
+  }
+  function refresh() {
+    if(frame) cancelAnimationFrame(frame);
+    frame=0;
+    if(visible && !document.hidden) tick(performance.now());
+  }
+  function resize() {
+    const rect=canvas.getBoundingClientRect();
+    width=rect.width;
+    height=rect.height;
+    ratio=Math.min(window.devicePixelRatio || 1,1.5);
+    canvas.width=Math.round(width*ratio);
+    canvas.height=Math.round(height*ratio);
+    refresh();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    refresh();
+  }).observe(canvas);
+  motion.addEventListener('change',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  resize();
+})();
+</script>
+<script>
+(() => {
+  if (!document.documentElement.hasAttribute('data-intro') ||
+      !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const blocks=document.querySelectorAll(
+    '#intro-features .intro-section-title, #intro-start .intro-section-title, #intro-start .intro-steps, #intro-start .intro-guide-action, #siteIntro .intro-foot'
+  );
+  const observer=new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      const bounds=entry.rootBounds;
+      entry.target.dataset.introMotion=entry.isIntersecting
+        ? 'visible' : entry.boundingClientRect.top < (bounds?.top ?? 0) ? 'above' : 'below';
+    }
+  },{rootMargin:'-35px 0px -35px 0px',threshold:0});
+  for(const block of blocks) {
+    block.dataset.introMotion='below';
+    observer.observe(block);
+  }
+  let sectionFrame=0;
+  const offsets=new WeakMap();
+  function updateSections() {
+    sectionFrame=0;
+    const height=window.visualViewport?.height ?? window.innerHeight;
+    const start=Math.min(240,height*.34);
+    for(const block of blocks) {
+      const rect=block.getBoundingClientRect();
+      const shift=block.hasAttribute('data-intro-exit') && block.dataset.introMotion==='visible' &&
+        !block.matches(':focus-within') ? (offsets.get(block) ?? 0) : 0;
+      const progress=Math.max(0,Math.min(1,(start-(rect.bottom-shift))/Math.max(start,1)));
+      const offset=-progress*52;
+      offsets.set(block,offset);
+      block.toggleAttribute('data-intro-exit',progress>0);
+      block.style.setProperty('--section-scroll-opacity',String(1-progress*.85));
+      block.style.setProperty('--section-scroll-offset',offset+'px');
+    }
+  }
+  function queueSections() {
+    if (!sectionFrame) sectionFrame=requestAnimationFrame(updateSections);
+  }
+  window.addEventListener('scroll',queueSections,{passive:true});
+  window.addEventListener('resize',queueSections,{passive:true});
+  window.visualViewport?.addEventListener('resize',queueSections,{passive:true});
+  queueSections();
+  const hero=document.querySelector('#siteIntro .intro-hero-content');
+  if (hero) {
+    hero.dataset.introMotion='below';
+    const section=hero.closest('.intro-hero');
+    let frame=0;
+    function updateHero() {
+      frame=0;
+      const bounds=section.getBoundingClientRect();
+      const range=Math.min(280,bounds.height*.38);
+      const progress=Math.max(0,Math.min(1,(-bounds.top-8)/Math.max(range,1)));
+      const eased=progress*(2-progress);
+      hero.style.setProperty('--hero-scroll-opacity',String(1-eased*.88));
+      hero.style.setProperty('--hero-scroll-offset',(-eased*88)+'px');
+    }
+    function queueHeroUpdate() {
+      if(!frame) frame=requestAnimationFrame(updateHero);
+    }
+    window.addEventListener('scroll',queueHeroUpdate,{passive:true});
+    window.addEventListener('resize',queueHeroUpdate,{passive:true});
+    window.addEventListener('pageshow',queueHeroUpdate);
+    updateHero();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ hero.dataset.introMotion='visible'; }));
+  }
+})();
+</script>
+<script>
+(() => {
+  const intro=document.getElementById('siteIntro');
+  const featureSection=intro.querySelector('#intro-features');
+  const featureCards=[...featureSection.querySelectorAll('.intro-feature')];
+  let currentFeature=null;
+  let focusFrame=0;
+  function updateFeatureFocus() {
+    focusFrame=0;
+    if (!document.documentElement.hasAttribute('data-intro')) return;
+    const height=window.visualViewport?.height ?? window.innerHeight;
+    let nearest=null, distance=Infinity;
+    for(const card of featureCards) {
+      const rect=card.getBoundingClientRect();
+      if(rect.bottom<=0 || rect.top>=height) continue;
+      const delta=Math.abs((rect.top+rect.bottom)/2-height/2);
+      if(delta<distance) { nearest=card; distance=delta; }
+    }
+    featureSection.toggleAttribute('data-feature-focus',Boolean(nearest));
+    if(nearest===currentFeature) return;
+    currentFeature=nearest;
+    featureCards.forEach(card=>card.classList.toggle('is-current',card===nearest));
+    intro.dispatchEvent(new Event('intro-feature-focus'));
+  }
+  const queueFeatureFocus=()=>{ if(!focusFrame) focusFrame=requestAnimationFrame(updateFeatureFocus); };
+  window.addEventListener('scroll',queueFeatureFocus,{passive:true});
+  window.addEventListener('resize',queueFeatureFocus,{passive:true});
+  window.visualViewport?.addEventListener('resize',queueFeatureFocus,{passive:true});
+  queueFeatureFocus();
+  for (const group of intro.querySelectorAll('[data-demo-group]')) {
+    const buttons=[...group.querySelectorAll('[data-demo-control]')];
+    let selected=group.dataset.demoGroup==='history'?buttons.at(-1):buttons[0];
+    let hoverTimer;
+    let readoutMotion;
+    const numberMotion=new WeakMap();
+    const moneyFormat=new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'});
+    function numberTo(id,text,animate,format) {
+      const node=document.getElementById(id);
+      const to=Number(text.replace(/[^0-9.+-]/g,''));
+      const from=Number(node.textContent.replace(/[^0-9.+-]/g,''));
+      cancelAnimationFrame(numberMotion.get(node) ?? 0);
+      if (!animate || reducedMotion.matches || !node.textContent || !Number.isFinite(from) || from===to) {
+        node.textContent=text;
+        return;
+      }
+      const started=performance.now();
+      function step(now) {
+        const progress=Math.min(1,(now-started)/620);
+        const value=from+(to-from)*(1-(1-progress)**3);
+        node.textContent=progress===1?text:format(value);
+        if(progress<1) numberMotion.set(node,requestAnimationFrame(step));
+      }
+      numberMotion.set(node,requestAnimationFrame(step));
+    }
+    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+    const readout=group.dataset.demoGroup==='allocation'
+      ? group.querySelector('.intro-demo-readout')
+      : group.dataset.demoGroup==='workflow' ? group.nextElementSibling : group.closest('.intro-board')?.querySelector('.intro-board-data');
+    function render(animate=false) {
+      if (animate && readout && group.dataset.demoGroup==='workflow' && !reducedMotion.matches) {
+        readoutMotion?.cancel();
+        readoutMotion=readout.animate([{opacity:.52,transform:'translateY(2px)'},{opacity:1,transform:'translateY(0)'}],
+          {duration:530,easing:'cubic-bezier(.22,.61,.36,1)'});
+      }
+      for(const [index,button] of buttons.entries()) {
+        button.setAttribute('aria-pressed',String(button===selected));
+        if(group.dataset.demoGroup==='workflow') button.parentElement.toggleAttribute('data-reached',index<=buttons.indexOf(selected));
+      }
+      if(group.dataset.demoGroup==='allocation') {
+        document.getElementById('introAllocationName').textContent=selected.querySelector('[data-en]').textContent;
+        numberTo('introAllocationAmount',selected.dataset.amount,animate,value=>moneyFormat.format(value));
+        numberTo('introAllocationShare',selected.querySelector('strong').textContent,animate,value=>Math.round(value)+'%');
+        const ring=group.querySelector('.intro-allocation-donut');
+        const colors=['#c6a36c','#ab8554','#84623e','#65513a'];
+        buttons.forEach((button,index)=>ring.style.setProperty('--segment-'+index,button===selected?'#f4d5a1':colors[index]));
+
+      }
+      if(group.dataset.demoGroup==='history') {
+        document.getElementById('introHistoryLabel').textContent=selected.textContent.trim();
+        numberTo('introHistoryAmount',selected.dataset.amount,animate,value=>moneyFormat.format(value));
+        numberTo('introHistoryReturn',selected.dataset.return,animate,value=>(value>0?'+':'')+value.toFixed(2)+'%');
+        group.style.setProperty('--point-x',selected.style.getPropertyValue('--x'));
+        group.style.setProperty('--point-y',selected.style.getPropertyValue('--y'));
+      }
+      if(group.dataset.demoGroup==='workflow') {
+        group.nextElementSibling.textContent=selected.parentElement.querySelector('small').textContent;
+      }
+    }
+    for (const button of buttons) {
+      const activate=()=>{
+        clearTimeout(hoverTimer);
+        if (selected===button) return;
+        selected=button;
+        render(true);
+      };
+      button.addEventListener('pointerenter',event=>{
+        if (event.pointerType==='touch') return;
+        clearTimeout(hoverTimer);
+        hoverTimer=setTimeout(activate,reducedMotion.matches?0:90);
+      });
+      button.addEventListener('pointerleave',()=>clearTimeout(hoverTimer));
+      button.addEventListener('focus',activate);
+      button.addEventListener('click',activate);
+    }
+    if (group.dataset.demoGroup==='history') {
+      const canvas=group.querySelector('canvas');
+      const ctx=canvas.getContext('2d');
+      function draw() {
+        if(!ctx) return;
+        const {width,height}=canvas.getBoundingClientRect();
+        if(!width || !height) return;
+        const ratio=Math.min(window.devicePixelRatio || 1,2);
+        canvas.width=Math.round(width*ratio);
+        canvas.height=Math.round(height*ratio);
+        ctx.setTransform(ratio,0,0,ratio,0,0);
+        const points=buttons.map(button=>[parseFloat(button.style.getPropertyValue('--x'))*width/100,
+          parseFloat(button.style.getPropertyValue('--y'))*height/100]);
+        const first=points[0],last=points.at(-1);
+        points.unshift([0,Math.min(height,first[1]+10)]);
+        points.push([width,Math.max(0,last[1]-8)]);
+        ctx.beginPath();
+        ctx.moveTo(...points[0]);
+        for(let i=1;i<points.length;i++) {
+          const [x0,y0]=points[i-1], [x1,y1]=points[i];
+          const middle=(x0+x1)/2;
+          ctx.bezierCurveTo(middle,y0,middle,y1,x1,y1);
+        }
+        ctx.lineWidth=2;
+        ctx.strokeStyle='#e4c28b';
+        ctx.stroke();
+        ctx.lineTo(width,height);
+        ctx.lineTo(0,height);
+        ctx.closePath();
+        const fill=ctx.createLinearGradient(0,0,0,height);
+        fill.addColorStop(0,'#e4c28b5c');
+        fill.addColorStop(1,'#e4c28b04');
+        ctx.fillStyle=fill;
+        ctx.fill();
+      }
+      new ResizeObserver(draw).observe(canvas);
+      draw();
+    }
+    if (group.dataset.demoGroup==='allocation') {
+      const ring=group.querySelector('.intro-allocation-donut');
+      const segments=[48,75,90,100];
+      let ringChoice=null;
+      ring.addEventListener('pointermove',event=>{
+        if (event.pointerType==='touch') return;
+        const rect=ring.getBoundingClientRect();
+        const x=event.clientX-rect.left-rect.width/2,y=event.clientY-rect.top-rect.height/2;
+        const radius=Math.hypot(x,y);
+        if (radius<rect.width*.42 || radius>rect.width*.5) { ringChoice=null; clearTimeout(hoverTimer); return; }
+        const angle=(Math.atan2(x,-y)*180/Math.PI+360)%360;
+        const choice=buttons[segments.findIndex(end=>angle/3.6<end)];
+        if(choice===ringChoice) return;
+        ringChoice=choice;
+        clearTimeout(hoverTimer);
+        if(!choice || choice===selected) return;
+        hoverTimer=setTimeout(()=>{ selected=choice; render(true); },90);
+      },{passive:true});
+      ring.addEventListener('pointerleave',()=>{ ringChoice=null; clearTimeout(hoverTimer); });
+    }
+    const surface=group.closest('.intro-board') ?? group;
+    const card=group.closest('.intro-feature');
+    let hovering=false;
+    let timer=0;
+    const live=surface.querySelector('[aria-live]');
+    function advance() {
+      selected=buttons[(buttons.indexOf(selected)+1)%buttons.length];
+      render(true);
+    }
+    function updatePlayback(beginNow=false) {
+      clearInterval(timer);
+      const focused=surface.contains(document.activeElement);
+      const playing=currentFeature===card && !document.hidden && !hovering && !focused &&
+        !reducedMotion.matches && buttons.length>1;
+      if (live) live.setAttribute('aria-live',playing?'off':'polite');
+      if (!playing) return;
+      if(beginNow===true) advance();
+      timer=setInterval(advance,3200);
+    }
+    if (selected) {
+      surface.addEventListener('pointerenter',event=>{
+        if(event.pointerType==='touch') return;
+        hovering=true;
+        updatePlayback();
+      });
+      surface.addEventListener('pointerleave',()=>{
+        hovering=false;
+        updatePlayback();
+      });
+      surface.addEventListener('focusin',updatePlayback);
+      surface.addEventListener('focusout',()=>queueMicrotask(updatePlayback));
+      document.addEventListener('visibilitychange',updatePlayback);
+      reducedMotion.addEventListener('change',updatePlayback);
+    }
+    intro.addEventListener('intro-feature-focus',()=>updatePlayback(true));
+    intro.addEventListener('intro-language-change',()=>render());
+    if(selected) render();
+  }
 })();
 </script>
 </body></html>
