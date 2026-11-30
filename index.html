@@ -1019,7 +1019,7 @@ const ledgerMessages=Object.freeze({
   "黄金联接基金": "Gold ETF feeder fund",
   "积存金": "Gold accumulation",
   "行情代码": "Quote symbol",
-  "股票带 sh 或 sz，基金填六位代码": "Prefix stocks with sh or sz. Use six digits for funds.",
+  "输入六位代码，如 002050": "Enter six digits, e.g. 002050",
   "参考价 / 单位净值": "Reference price / NAV",
   "保存持仓": "Save holding",
   "删除持仓": "Delete holding",
@@ -1275,6 +1275,11 @@ const ledgerMessages=Object.freeze({
   "证券账户盈亏以累计投入或持仓成本与现金估算。": "Brokerage P/L uses total contributed capital, or cost basis and cash when capital is unavailable.",
   "行情服务地址须使用 HTTPS，且不能含凭据或参数。": "The quote service URL must use HTTPS and contain no credentials or parameters.",
   "账本格式无效。": "Invalid ledger format.",
+  "该资产名称已存在。请在持仓明细中编辑原持仓，或登记买入。": "A holding with this name already exists. Edit it or record a purchase from the Holdings table.",
+  "股票代码需包含交易所前缀，如 sz002709。": "Include the exchange prefix in stock codes, for example sz002709.",
+  "基金代码需为六位数字。": "Fund codes must contain six digits.",
+  "股票持有数量需填写整数股。": "Stock quantities must be entered in whole shares.",
+  "请核对持有数量、参考价和持仓总成本。": "Check the quantity, reference price and total cost basis.",
   "持仓格式无效或名称重复。": "Invalid holding or duplicate asset name.",
   "行情服务": "Quote service",
   "成交记录格式无效。": "Invalid trade record format.",
@@ -1592,7 +1597,7 @@ if (ledgerEnglish) {
   <h3 id="onlineHoldingTitle">新增持仓</h3>
   <label>资产名称<input name="name" maxlength="80" required></label>
   <label>类别<select name="group"><option value="stocks">股票</option><option value="other_fund">其他基金</option><option value="gold_etf">黄金联接基金</option><option value="gold_acc">积存金</option></select></label>
-  <label>行情代码<input name="code" maxlength="12" placeholder="股票带 sh 或 sz，基金填六位代码"></label>
+  <label>行情代码<input name="code" maxlength="12" placeholder="输入六位代码，如 002050"></label>
   <label>持有数量<input name="qty" type="number" min="0" step="any" required></label>
   <label>参考价 / 单位净值<input name="price" type="number" min="0" step="any" required></label>
   <label>持仓总成本<input name="basis" type="number" step="0.01" required></label>
@@ -2845,6 +2850,14 @@ function onlineRow(asset) {
   const dateOk=value=>typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
   const accountName=group=>group==='stocks'?'证券账户':group==='gold_acc'?'积存金账户':'基金账户';
   const codePattern=group=>group==='stocks'?/^(sh|sz)\d{6}$/:group==='gold_acc'?/^Au99\.99$/:/^\d{6}$/;
+  function normalizeHoldingCode(group, value) {
+    const code=value.trim().toLowerCase();
+    if (group==='gold_acc') return 'Au99.99';
+    if (group!=='stocks' || !/^\d{6}$/.test(code)) return code;
+    if (/^(60|68)/.test(code)) return 'sh'+code;
+    if (/^(00|30)/.test(code)) return 'sz'+code;
+    return code;
+  }
   const defaults=()=>({holdings:[],cash:0,cashDate:'',trades:[],capital:null,endpoint:'',aiReceipts:[]});
   function endpoint(value) {
     if (!value) return '';
@@ -2998,7 +3011,7 @@ function onlineRow(asset) {
     const request=++lookupRequest;
     const fields=holdingForm.elements;
     const group=fields.group.value;
-    const code=fields.code.value.trim().toLowerCase();
+    const code=normalizeHoldingCode(group,fields.code.value);
     fields.name.readOnly=false;
     if (!book.endpoint || group==='gold_acc' || !codePattern(group).test(code)) return;
     const feedback=byId('onlineHoldingStatus');
@@ -3054,10 +3067,21 @@ function onlineRow(asset) {
     event.preventDefault();
     try {
       const fields=holdingForm.elements;
-      const next={name:fields.name.value.trim(),group:fields.group.value,code:fields.code.value.trim().toLowerCase(),
+      const next={name:fields.name.value.trim(),group:fields.group.value,code:normalizeHoldingCode(fields.group.value,fields.code.value),
         qty:fields.qty.valueAsNumber,price:fields.price.valueAsNumber,basis:fields.basis.valueAsNumber,date:today()};
-      if (next.group==='gold_acc') next.code='Au99.99';
       const previous=book.holdings.find(item=>item.name===editing);
+      if (book.holdings.some(item=>item!==previous && item.name===next.name)) {
+        throw Error(ledgerT('该资产名称已存在。请在持仓明细中编辑原持仓，或登记买入。'));
+      }
+      if (next.code && !codePattern(next.group).test(next.code)) {
+        throw Error(next.group==='stocks' ? ledgerT('股票代码需包含交易所前缀，如 sz002709。') : ledgerT('基金代码需为六位数字。'));
+      }
+      if (![next.qty,next.price,next.basis,next.qty*next.price].every(Number.isFinite) || next.qty<0 || next.price<0) {
+        throw Error(ledgerT('请核对持有数量、参考价和持仓总成本。'));
+      }
+      if (next.group==='stocks' && !Number.isInteger(next.qty)) {
+        throw Error(ledgerT('股票持有数量需填写整数股。'));
+      }
       if (previous && next.group===previous.group && next.code===previous.code &&
           next.price===(previous.quote?.price ?? previous.price)) next.quote=previous.quote;
       const holdings=previous?book.holdings.map(item=>item===previous?next:item):[...book.holdings,next];
