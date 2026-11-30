@@ -1002,6 +1002,15 @@ const ledgerMessages=Object.freeze({
   "分类": "Category",
   "持有数量": "Quantity",
   "参考现价": "Reference price",
+  "东方财富股票行情": "Eastmoney stock quotes",
+  "腾讯财经股票行情": "Tencent Finance stock quotes",
+  "默认行情支持沪深股票。基金和积存金需配置行情服务，或手动填写参考价。": "Default quotes cover Shanghai and Shenzhen stocks. For funds and gold accumulation, configure a quote service or enter a reference price.",
+  "部分代码未更新，保留原报价或录入价格。": "Some symbols could not be updated. Existing quotes or entered prices were kept.",
+  "未更新基金或积存金，可在设置中配置相应行情服务。": " Funds and gold accumulation were not updated. Configure a quote service for those assets.",
+  "暂未取得股票行情，保留现有价格。": "Stock quotes are unavailable. Existing prices were kept.",
+  "手动参考价": "Manual price",
+  "手动估值": "Manual estimate",
+  "无行情日期": "No quote date",
   "参考成本价": "Reference unit cost",
   "持仓总成本": "Total cost basis",
   "持有盈亏": "Holding P/L",
@@ -1013,8 +1022,8 @@ const ledgerMessages=Object.freeze({
   "证券累计投入（元）": "Total brokerage capital (CNY)",
   "留空时使用持仓成本与现金": "Uses cost basis and cash if blank",
   "HTTPS 行情服务地址": "HTTPS quote service URL",
-  "未配置时可手动维护价格": "Prices can be entered manually",
-  "证券累计投入用于账户核对。配置行情服务后，页面打开且可见时，股票在工作日的盘中时段每 60 秒刷新。查询仅发送证券代码。": "Brokerage capital is used for reconciliation. Once a quote service is configured, stocks refresh every 60 seconds during weekday trading hours while the page is visible. Requests send security codes only.",
+  "留空时，沪深股票由东方财富提供行情": "Leave blank to use Eastmoney for Shanghai and Shenzhen stocks",
+  "证券累计投入用于账户核对。页面打开且可见时，沪深股票在工作日盘中每 60 秒刷新。留空时使用东方财富股票行情，基金和积存金可通过自定义行情服务更新。查询仅发送证券代码。": "Brokerage capital is used for reconciliation. Shanghai and Shenzhen stocks refresh every 60 seconds during weekday trading hours while the page is visible. Leave the URL blank to use Eastmoney for stocks. A custom quote service can cover funds and gold accumulation. Requests send security codes only.",
   "资产名称": "Asset name",
   "类别": "Category",
   "黄金联接基金": "Gold ETF feeder fund",
@@ -1592,10 +1601,10 @@ if (ledgerEnglish) {
 <details class="card card-pad v2-panel"><summary>账户与行情设置</summary>
  <form id="onlineConfig" class="v2-fields" autocomplete="off">
   <label>证券累计投入（元）<input name="capital" type="number" min="0" step="0.01" placeholder="留空时使用持仓成本与现金"></label>
-  <label>HTTPS 行情服务地址<input name="endpoint" type="url" maxlength="400" placeholder="未配置时可手动维护价格"></label>
+  <label>HTTPS 行情服务地址<input name="endpoint" type="url" maxlength="400" placeholder="留空时，沪深股票由东方财富提供行情"></label>
   <button type="submit" class="btn">保存设置</button>
  </form>
- <p class="muted">证券累计投入用于账户核对。配置行情服务后，页面打开且可见时，股票在工作日的盘中时段每 60 秒刷新。查询仅发送证券代码。</p>
+ <p class="muted">证券累计投入用于账户核对。页面打开且可见时，沪深股票在工作日盘中每 60 秒刷新。留空时使用东方财富股票行情，基金和积存金可通过自定义行情服务更新。查询仅发送证券代码。</p>
 </details>
 <dialog id="onlineHoldingDialog" class="card card-pad">
  <form id="onlineHoldingForm" class="v2-fields" autocomplete="off">
@@ -1911,6 +1920,14 @@ function onlineRow(asset) {
      number(price,asset.price,x=>String(x));
      number(cost,asset.cost,x=>x.toFixed(4));
      number(value,asset.value,x=>money.format(x));
+     if (asset.fallback && asset.group!=='cash') {
+       for (const [cell,label] of [[price,'手动参考价'],[value,'手动估值']]) {
+         const note=document.createElement('small');
+         note.className='cell-note';
+         note.textContent=ledgerT(label);
+         cell.append(note);
+       }
+     }
      number(basis,asset.basis ?? null,x=>money.format(x));
      basis.dataset.sortValue=asset.basis ?? '';
      number(pnl,asset.pnl,x=>money.format(x));
@@ -1920,7 +1937,7 @@ function onlineRow(asset) {
      }
      const sourceName=document.createElement('span');
      sourceName.className='source-label';
-     sourceName.textContent=ledgerT(asset.source);
+     sourceName.textContent=asset.source.split(' · ').map(ledgerT).join(' · ');
      source.replaceChildren(sourceName);
      if (asset.remark) {
        const note=document.createElement('span');
@@ -1929,7 +1946,7 @@ function onlineRow(asset) {
        source.append(note);
      }
      row.dataset.date=asset.date;
-     date.textContent=asset.date||ledgerT('待更新');
+     date.textContent=asset.fallback ? ledgerT('无行情日期') : asset.date||ledgerT('待更新');
      const actions=row.insertCell();
      actions.className='position-controls';
      const button=(label,run)=>{
@@ -2434,7 +2451,7 @@ function onlineRow(asset) {
     const date = portfolioDate(now);
     const holdings=entries.map(asset=>({
       name:asset.name,category:asset.group,qty:asset.qty,price:asset.price,value:asset.value,
-      cost:asset.basis,pnl:asset.pnl,marketDate:asset.date||'',source:asset.source||'手动录入',
+      cost:asset.basis,pnl:asset.pnl,marketDate:asset.fallback?'':asset.date||'',source:asset.source||'手动录入',
       code:asset.code,acct:asset.acct,dailyRate:asset.dailyRate,dailyChange:asset.dailyChange
     }));
     const total=holdings.reduce((sum,item)=>sum+item.value,0);
@@ -3015,6 +3032,65 @@ function onlineRow(asset) {
     status.textContent=ledgerT('成交与当天快照已保存。');
     return true;
   }
+  const stockQuoteDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'});
+  const stockQuoteTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+
+  async function fetchEastmoneyStock(code) {
+    const url = new URL('https://push2.eastmoney.com/api/qt/stock/get');
+    url.searchParams.set('secid',(code.startsWith('sh')?'1.':'0.')+code.slice(2));
+    url.searchParams.set('fields','f43,f57,f58,f59,f60,f86');
+    const response=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
+      redirect:'error',signal:AbortSignal.timeout(8000)});
+    if (!response.ok) throw Error();
+    const {rc,data}=await response.json();
+    if (rc!==0 || data?.f57!==code.slice(2)) throw Error();
+    return data;
+  }
+
+  function eastmoneyQuote(data) {
+    const {f43:last,f59:digits,f60:previous,f86:timestamp}=data;
+    if (!Number.isFinite(last) || last<=0 || !Number.isInteger(digits) || digits<0 || digits>6 ||
+        !Number.isFinite(timestamp) || timestamp<=0 || timestamp>Date.now()/1000+300) throw Error();
+    const time=new Date(timestamp*1000);
+    const scale=10**digits;
+    return {price:last/scale,previousClose:Number.isFinite(previous) && previous>0?previous/scale:null,
+      date:stockQuoteDate.format(time),time:stockQuoteTime.format(time),source:'东方财富股票行情'};
+  }
+
+  async function fetchTencentQuote(code) {
+    const url=new URL('https://qt.gtimg.cn/');
+    url.searchParams.set('q',code);
+    const response=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
+      redirect:'error',signal:AbortSignal.timeout(8000)});
+    if (!response.ok) throw Error();
+    const raw=new TextDecoder('gb18030').decode(await response.arrayBuffer());
+    const [,payload]=raw.match(/^\s*v_\w+="([^"]*)"/) || [];
+    const fields=payload?.split('~');
+    if (fields?.[2]!==code.slice(2)) throw Error();
+    const price=Number(fields[3]);
+    const previous=Number(fields[4]);
+    const stamp=/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(fields[30]);
+    if (!stamp || !Number.isFinite(price) || price<=0) throw Error();
+    const [,year,month,day,hour,minute,second]=stamp;
+    return {price,previousClose:Number.isFinite(previous) && previous>0?previous:null,
+      date:year+'-'+month+'-'+day,time:hour+':'+minute+':'+second,source:'腾讯财经股票行情'};
+  }
+
+  async function fetchDefaultStockQuotes(codes) {
+    const quotes=Object.create(null);
+    const errors=[];
+    for (let index=0;index<codes.length;index+=6) {
+      await Promise.all(codes.slice(index,index+6).map(async code=>{
+        try { quotes[code]=eastmoneyQuote(await fetchEastmoneyStock(code)); }
+        catch {
+          try { quotes[code]=await fetchTencentQuote(code); }
+          catch { errors.push(code); }
+        }
+      }));
+    }
+    return {quotes,errors};
+  }
+
   let lookupRequest=0;
   async function lookupHoldingName() {
     const request=++lookupRequest;
@@ -3022,15 +3098,20 @@ function onlineRow(asset) {
     const group=fields.group.value;
     const code=normalizeHoldingCode(group,fields.code.value);
     fields.name.readOnly=false;
-    if (!book.endpoint || group==='gold_acc' || !codePattern(group).test(code)) return;
+    if ((!book.endpoint && group!=='stocks') || group==='gold_acc' || !codePattern(group).test(code)) return;
     const feedback=byId('onlineHoldingStatus');
     feedback.textContent=ledgerT('正在核对证券代码…');
     try {
-      const url=new URL(book.endpoint+'/asset-name');
-      url.searchParams.set('code',code);
-      const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(12000)});
-      if (!response.ok) throw Error();
-      const {name}=await response.json();
+      let name;
+      if (book.endpoint) {
+        const url=new URL(book.endpoint+'/asset-name');
+        url.searchParams.set('code',code);
+        const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(12000)});
+        if (!response.ok) throw Error();
+        ({name}=await response.json());
+      } else {
+        name=(await fetchEastmoneyStock(code)).f58;
+      }
       if (request!==lookupRequest || !holdingDialog.open) return;
       if (typeof name!=='string' || !name.trim() || name.length>80) throw Error();
       fields.name.value=name.trim();
@@ -3123,29 +3204,33 @@ function onlineRow(asset) {
     const requestedEndpoint=book.endpoint;
     if (button.disabled) return;
     if (byId('assetsTable').querySelector('.holding-editor')) { status.textContent=ledgerT('请先保存或取消当前行操作。'); return; }
-    if (!requestedEndpoint) {
-      if (!book.holdings.length && !book.cash) {
-        status.textContent=ledgerT('请先录入持仓或现金。');
-        return;
-      }
+    const usesDefault=!requestedEndpoint;
+    const candidates=book.holdings.filter(asset=>asset.qty>0 && asset.code && (!(stocksOnly || usesDefault) || asset.group==='stocks'));
+    const codes=[...new Set(candidates.map(asset=>asset.code))];
+    const skippedOtherAssets=usesDefault && !stocksOnly && book.holdings.some(asset=>asset.qty>0 && asset.group!=='stocks');
+    if (!codes.length) {
       syncHoldings();
-      setRefreshAnimation('updated');
-      status.textContent=ledgerT('已按录入的参考价重新计算。要更新报价和今日收益，请在「账户与行情设置」配置 HTTPS 行情服务。');
+      status.textContent=skippedOtherAssets
+        ? ledgerT('默认行情支持沪深股票。基金和积存金需配置行情服务，或手动填写参考价。')
+        : ledgerT('请先录入带有效证券代码的持仓。');
       return;
     }
-    const codes=[...new Set(book.holdings.filter(asset=>asset.qty>0 && asset.code && (!stocksOnly || asset.group==='stocks')).map(asset=>asset.code))];
-    if (!codes.length) { status.textContent=ledgerT('请先录入带有效证券代码的持仓。'); return; }
     button.disabled=topButton.disabled=true;
     topButton.textContent=ledgerT('刷新中…');
     if (!stocksOnly) setRefreshAnimation('loading');
     status.textContent=stocksOnly?ledgerT('正在更新股票报价…'):ledgerT('正在读取行情…');
     try {
-      const url=new URL(requestedEndpoint+'/market-quotes');
-      url.searchParams.set('codes',codes.join(','));
-      const response=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
-        signal:AbortSignal.timeout(30000)});
-      if (!response.ok) throw Error();
-      const data=await response.json();
+      let data;
+      if (usesDefault) {
+        data=await fetchDefaultStockQuotes(codes);
+      } else {
+        const url=new URL(requestedEndpoint+'/market-quotes');
+        url.searchParams.set('codes',codes.join(','));
+        const response=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
+          signal:AbortSignal.timeout(30000)});
+        if (!response.ok) throw Error();
+        data=await response.json();
+      }
       if (!data.quotes || !Array.isArray(data.errors)) throw Error();
       if(book.endpoint!==requestedEndpoint) return;
       let received=0;
@@ -3163,7 +3248,10 @@ function onlineRow(asset) {
       syncHoldings(!stocksOnly && received>0);
       if (!stocksOnly) setRefreshAnimation('updated');
       status.textContent=received ? (stocksOnly?ledgerT('股票报价已刷新 ')+received+ledgerT(' 项。'):ledgerT('有效刷新 ')+received+ledgerT(' 项，已保存当天快照。'))
-        : ledgerT('未收到新行情，保留已有报价。');
+        : usesDefault && data.errors.length===codes.length ? ledgerT('暂未取得股票行情，保留现有价格。')
+          : ledgerT('未收到新行情，保留已有报价。');
+      if (received && data.errors.length) status.textContent+=' '+ledgerT('部分代码未更新，保留原报价或录入价格。');
+      if (skippedOtherAssets) status.textContent+=' '+ledgerT('未更新基金或积存金，可在设置中配置相应行情服务。');
     } catch {
       setRefreshAnimation('idle');
       status.textContent=ledgerT('行情刷新失败，已保留现有数据。请检查服务地址及跨域设置。');
@@ -3195,14 +3283,13 @@ function onlineRow(asset) {
   topButton.addEventListener('click',()=>refresh());
   fillConfig();
   syncHoldings();
-  if (book.endpoint && book.holdings.some(asset=>asset.qty>0 && asset.code)) refresh();
   setInterval(()=>{
-    if (book.endpoint && book.holdings.some(asset=>asset.qty>0 && asset.code)) refresh();
+    if (!document.hidden && !document.documentElement.matches('[data-intro],.portfolio-locked') && book.endpoint && book.holdings.some(asset=>asset.qty>0 && asset.code)) refresh();
   },60*60*1000);
   const marketClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',weekday:'short',
     hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   function refreshIntradayStocks() {
-    if (document.hidden || !book.endpoint || !book.holdings.some(asset=>asset.group==='stocks' && asset.qty>0 && asset.code)) return;
+    if (document.hidden || document.documentElement.matches('[data-intro],.portfolio-locked') || !book.holdings.some(asset=>asset.group==='stocks' && asset.qty>0 && asset.code)) return;
     const clock=Object.fromEntries(marketClock.formatToParts(new Date()).map(({type,value})=>[type,value]));
     if (clock.weekday==='Sat' || clock.weekday==='Sun') return;
     const minute=Number(clock.hour)*60+Number(clock.minute);
