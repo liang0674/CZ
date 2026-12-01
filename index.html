@@ -1031,6 +1031,10 @@ const ledgerMessages=Object.freeze({
   "手动估值": "Manual estimate",
   "无行情日期": "No quote date",
   "参考成本价": "Reference unit cost",
+  "当前股价参考": "Current stock price reference",
+  "每股持仓成本（元）": "Cost basis per share (CNY)",
+  "不知道总成本时填写": "Enter if total cost is unknown",
+  "请填写持仓总成本或每股持仓成本。": "Enter total cost basis or cost basis per share.",
   "持仓总成本": "Total cost basis",
   "持有盈亏": "Holding P/L",
   "来源 / 说明": "Source / Notes",
@@ -1639,6 +1643,7 @@ if (ledgerEnglish) {
   <label><span id="holdingQuantityLabel">持有数量</span><input name="qty" type="number" min="0" step="any" required></label>
   <label><span id="holdingPriceLabel">参考价 / 单位净值</span><input name="price" type="number" min="0" step="any" required></label>
   <label>持仓总成本<input name="basis" type="number" step="0.01" required></label>
+  <label hidden>每股持仓成本（元）<input name="unitBasis" type="number" step="any" placeholder="不知道总成本时填写" disabled></label>
   <label hidden>持有盈亏（元）<input name="enteredPnl" type="number" step="0.01" placeholder="亏损填负数，例如 -500" required disabled></label>
   <p id="amountValuationHint" class="muted" hidden>当前市值按总成本加持有盈亏计算。</p>
   <button type="submit" class="btn dark">保存持仓</button><button id="cancelOnlineHolding" type="button" class="btn">取消</button><button id="deleteOnlineHolding" type="button" class="btn" hidden>删除持仓</button>
@@ -3251,6 +3256,9 @@ function onlineRow(asset) {
     const fields=holdingForm.elements;
     const group=fields.group.value;
     const gold=group==='gold_acc';
+    const stock=group==='stocks';
+    fields.basis.required=!stock;
+    fields.unitBasis.disabled=fields.unitBasis.parentElement.hidden=!stock;
     const canUseAmount=supportsAmount(group);
     const amountOnly=canUseAmount && fields.valuationMode.value==='amount';
     fields.valuationMode.disabled=fields.valuationMode.parentElement.hidden=!canUseAmount;
@@ -3258,7 +3266,7 @@ function onlineRow(asset) {
     fields.goldSource.disabled=fields.goldSource.parentElement.hidden=!gold;
     fields.valuationMode.options[1].textContent=ledgerT(gold?'按克重和每克参考价':'按数量和单价');
     byId('holdingQuantityLabel').textContent=ledgerT(gold?'持有克重（克）':'持有数量');
-    byId('holdingPriceLabel').textContent=ledgerT(gold?'每克参考价（元）':'参考价 / 单位净值');
+    byId('holdingPriceLabel').textContent=ledgerT(gold?'每克参考价（元）':stock?'当前股价参考':'参考价 / 单位净值');
     fields.enteredPnl.disabled=fields.enteredPnl.parentElement.hidden=!amountOnly;
     for (const field of [fields.qty,fields.price]) field.disabled=field.parentElement.hidden=amountOnly;
     byId('amountValuationHint').hidden=!amountOnly;
@@ -3311,6 +3319,10 @@ function onlineRow(asset) {
       const fields=holdingForm.elements;
       const next={name:fields.name.value.trim(),group:fields.group.value,code:normalizeHoldingCode(fields.group.value,fields.code.value),
         qty:fields.qty.valueAsNumber,price:fields.price.valueAsNumber,basis:fields.basis.valueAsNumber,date:today()};
+      if (next.group==='stocks' && fields.basis.value==='') {
+        if (fields.unitBasis.value==='') throw Error(ledgerT('请填写持仓总成本或每股持仓成本。'));
+        next.basis=round(next.qty*fields.unitBasis.valueAsNumber);
+      }
       const previous=book.holdings.find(item=>item.name===editing);
       if (book.holdings.some(item=>item!==previous && item.name===next.name)) {
         throw Error(ledgerT('该资产名称已存在。请在持仓明细中编辑原持仓，或登记买入。'));
