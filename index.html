@@ -57,20 +57,7 @@ nav.tabs{display:flex;gap:5px;border-bottom:1px solid #dfe5ef;margin-bottom:24px
     gap:20px 24px;
     padding:4px 0 0;
   }
-  .ledger-identity {
-    display:grid;
-    grid-template-columns:auto minmax(0,1fr);
-    align-items:center;
-    gap:14px;
-    min-width:0;
-  }
-  .ledger-header .ledger-identity .site-mark {
-    width:clamp(44px,5.5vw,58px);
-    margin:0;
-    border-radius:14px;
-    transition:transform .18s ease;
-  }
-  .ledger-identity .site-mark:hover { transform:translateY(-2px); }
+  .ledger-identity { min-width:0; }
   .ledger-header .ledger-identity h1 {
     margin:0 0 5px;
     overflow-wrap:anywhere;
@@ -78,6 +65,8 @@ nav.tabs{display:flex;gap:5px;border-bottom:1px solid #dfe5ef;margin-bottom:24px
     letter-spacing:-.038em;
     line-height:1.12;
   }
+  .ledger-identity h1 a { color:inherit; text-decoration:none; }
+  .ledger-identity h1 a:hover { color:var(--gold); }
   .ledger-identity .datepill { font-variant-numeric:tabular-nums; }
   .ledger-header #ledgerLanguage {
     align-self:center;
@@ -165,12 +154,8 @@ nav.tabs{display:flex;gap:5px;border-bottom:1px solid #dfe5ef;margin-bottom:24px
     .ledger-action-bar { grid-template-columns:minmax(0,1fr); gap:8px; }
   }
   @media (max-width: 380px) {
-    .ledger-identity { gap:9px; }
     .ledger-header .actions .btn { padding-inline:6px; }
     .ledger-tools-menu > summary { gap:5px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ledger-header .ledger-identity .site-mark { transition:none; transform:none; }
   }
   @media print {
     .ledger-header #ledgerLanguage { display:none; }
@@ -1121,6 +1106,12 @@ const ledgerMessages=Object.freeze({
   "口径调整额 = 股票净成本 + 证券可用现金 − 证券累计净投入。": "Basis adjustment = net stock cost + available brokerage cash \u2212 net brokerage funding.",
   "在账户与行情设置填写证券累计净投入后，即可核对证券账户累计盈亏。": "Enter net brokerage funding in Account and quote settings to reconcile cumulative brokerage P/L.",
   "更多工具": "More tools",
+  "已计入 {priced}/{total} 项（{groups}）。收益率以上述持仓的上期市值为基数。": "Includes {priced}/{total} positions ({groups}). Return uses their combined prior value.",
+  "尚无可比的当日行情。": "No comparable quotes for today yet.",
+  "缺少份额或克重的持仓暂未计入。": "Positions without units or weight are excluded.",
+  "招行积存金使用上个工作日保存的卖出价作比较。": "CMB bank gold uses the saved customer sell price from the previous weekday.",
+  "基金": "Funds",
+  "统计已有当日价格、可比上期价格和持有数量的股票、基金及黄金。现金、存款及理财不参与行情收益。": "Includes stocks, funds and gold with today\u2019s price, a comparable prior price, and a recorded quantity. Cash, deposits and bank wealth products are excluded from market P/L.",
   "投资账本 · 线上版": "Investment ledger",
   "返回站点介绍": "Back to introduction",
   "投资全景": "Portfolio Panorama",
@@ -1730,11 +1721,8 @@ if (ledgerEnglish) {
 <main class="page">
 <header class="top ledger-header">
   <div class="ledger-identity">
-    <a class="site-mark" href="./index.html" aria-label="返回站点介绍"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#201b15"/><path d="M17 46V32l8-6v20zm11 0V24l8-6v28zm11 0V28l8-6v24z" fill="#e4c28b"/></svg></a>
-    <div>
-      <h1>投资全景</h1>
-      <time id="headerToday" class="datepill"></time>
-    </div>
+    <h1><a href="./index.html" title="返回站点介绍">投资全景</a></h1>
+    <time id="headerToday" class="datepill"></time>
   </div>
   <button id="ledgerLanguage" class="btn" type="button">EN</button>
   <div class="actions">
@@ -1970,7 +1958,7 @@ if (ledgerEnglish) {
 </section>
 <section class="section" id="method"><h2 class="section-title">计算口径与数据说明</h2><div class="rule-grid">
 <div class="rule"><h4>总资产与账户投入</h4><p>总资产包含证券可用现金。证券账户可单独录入累计投入；留空时以股票账面成本和现金估算。</p></div>
-<div class="rule"><h4>今日收益</h4><p>按已发布行情与前值估算，表格逐项标注日期。今日股票行情可用时先显示股票，其他资产今日行情齐全后更新合计。</p></div>
+<div class="rule"><h4>今日收益</h4><p>统计已有当日价格、可比上期价格和持有数量的股票、基金及黄金。现金、存款及理财不参与行情收益。</p></div>
 <div class="rule"><h4>存款与理财</h4><p>证券现金和活期存款计入可用资金。定期与理财按银行实际金额计入总资产，到期后请核对实际入账。</p></div>
 <div class="rule"><h4>历史快照</h4><p>每个日期保留最后保存的快照。首次保存的日期作为原始快照；转入、转出或成交会影响数据之间的可比性。</p></div>
 <div class="rule"><h4>本地记录</h4><p>账本只写入当前浏览器。换设备前可导出 JSON，行情服务只接收证券代码。</p></div>
@@ -2003,6 +1991,7 @@ ledgerLocalize(document.querySelector('main.page'));
 })();
 const entries=[];
 let onlineBaseline=null;
+let onlineDailyHistory=[];
 const bankProductLabels={
   demand_deposit:'活期存款',term_deposit:'定期存款',bank_wealth:'银行理财'
 };
@@ -2231,6 +2220,7 @@ function onlineRow(asset) {
        if (value) cell.classList.add(value>0?'pos':'neg');
        cell.title = liveAsset && isBankProduct(liveAsset.group) ? ledgerT('存款与理财按已录入金额计算。') : liveAsset
          ? (index===0 && liveAsset.dailyRate!=null && liveAsset.qty==null ? ledgerT('填写持仓份额后可计算收益金额')
+           : liveAsset.cmbComparison ? ledgerT('招行积存金使用上个工作日保存的卖出价作比较。')
            : liveAsset.dailyRate!=null ? ledgerT('行情日期 ')+liveAsset.quoteDate+ledgerT(' · 较上一交易日')
            : ledgerT('今日收益需要当日行情与上一交易日价格。'))
          : prior ? ledgerT('较 ')+prior.date+ledgerT(' 的持仓盈亏变化') : ledgerT('暂无上一期快照');
@@ -2713,6 +2703,7 @@ function onlineRow(asset) {
     const snapshots = [...byDate.values()].sort((a,b)=>b.date.localeCompare(a.date));
     renderDailyTrend();
     const chronological = [...state.dailyHistory].sort((a,b)=>a.date.localeCompare(b.date));
+    onlineDailyHistory = chronological;
     document.dispatchEvent(new CustomEvent('portfolio-history-updated',{detail:chronological}));
     onlineBaseline = chronological[0] ?? null;
     document.dispatchEvent(new CustomEvent('portfolio-baseline-updated',{detail:onlineBaseline}));
@@ -3122,25 +3113,28 @@ function onlineRow(asset) {
     const signedPercent = value => value===null ? ledgerT('待更新') : (value>0?'+':'')+pct(value);
     setFinancial(document.getElementById('overviewBaselineChange'),
       combined.rate===null || baselineRate===null ? null : combined.rate-baselineRate,value=>value===null?ledgerT('待更新'):(value>0?'+':'')+value.toFixed(2)+'%');
-    const holdings = assets.filter(asset=>asset.group!=='cash' && !isBankProduct(asset.group) && asset.qty!==0);
-    const heldStocks = holdings.filter(asset=>asset.group==='stocks');
-    const hasTodayReturn = asset => asset.quoteDate===detail.marketDate && Number.isFinite(asset.dailyChange);
-    const allReady = holdings.length>0 && holdings.every(hasTodayReturn);
-    const priced = allReady ? holdings : heldStocks.filter(hasTodayReturn);
-    const previousValue = priced.reduce((sum,asset)=>sum+asset.previousClose*asset.qty,0);
-    const todayChange = previousValue>0 ? roundLedgerAmount(priced.reduce((sum,asset)=>sum+asset.dailyChange,0)) : null;
-    const stockOnly=!allReady && priced.length>0;
-    document.getElementById('overviewTodayPnlLabel').textContent=ledgerT(stockOnly?'股票今日收益':'今日收益');
-    document.getElementById('overviewTodayRateLabel').textContent=ledgerT(stockOnly?'股票今日收益率':'今日收益率');
+    const holdings=assets.filter(asset=>asset.group!=='cash' && !isBankProduct(asset.group) &&
+      (asset.qty>0 || (asset.qty==null && asset.value>0)));
+    const priced=holdings.filter(asset=>asset.quoteDate===detail.marketDate &&
+      asset.qty>0 && Number.isFinite(asset.dailyChange) && Number.isFinite(asset.previousClose) && asset.previousClose>0);
+    const previousValue=priced.reduce((sum,asset)=>sum+asset.previousClose*asset.qty,0);
+    const todayChange=previousValue>0 ? roundLedgerAmount(priced.reduce((sum,asset)=>sum+asset.dailyChange,0)) : null;
     setFinancial(document.getElementById('overviewTodayPnl'),todayChange,value=>value===null?ledgerT('待更新'):money(value));
     setFinancial(document.getElementById('overviewTodayRate'),todayChange===null?null:todayChange/previousValue*100,signedPercent);
-    const missingQuantity = holdings.some(asset=>asset.qty==null);
-    document.getElementById('overviewTodayPnlNote').textContent = !holdings.length && bankProducts.length
-      ? ledgerT('存款与理财按已录入金额计算。')
-      : allReady ? ledgerT('证券与黄金按当日报价估算，现金和存款理财不计入。')
-      : stockOnly ? ledgerT('仅股票行情 · ')+priced.length+'/'+heldStocks.length+ledgerT(' 只股票。收益率以这些股票的昨收市值为基数。')
-      : ledgerT('等待当日可比股票行情。') +
-        (missingQuantity ? ledgerT('补齐持仓份额或克数、且当日行情齐全后更新合计。') : ledgerT('当日行情齐全后刷新更新合计。'));
+
+    const counts=[
+      ['股票',priced.filter(asset=>asset.group==='stocks').length],
+      ['基金',priced.filter(asset=>asset.group==='other_fund' || asset.group==='gold_etf').length],
+      ['黄金',priced.filter(asset=>asset.group==='gold_acc').length]
+    ];
+    const notes=[!holdings.length && bankProducts.length ? ledgerT('存款与理财按已录入金额计算。')
+      : priced.length ? ledgerT('已计入 {priced}/{total} 项（{groups}）。收益率以上述持仓的上期市值为基数。')
+        .replace('{priced}',priced.length).replace('{total}',holdings.length)
+        .replace('{groups}',counts.filter(([,count])=>count>0).map(([label,count])=>ledgerT(label)+' '+count).join(' · '))
+      : ledgerT('尚无可比的当日行情。')];
+    if (holdings.some(asset=>asset.qty==null)) notes.push(ledgerT('缺少份额或克重的持仓暂未计入。'));
+    if (priced.some(asset=>asset.cmbComparison)) notes.push(ledgerT('招行积存金使用上个工作日保存的卖出价作比较。'));
+    document.getElementById('overviewTodayPnlNote').textContent=notes.join(' ');
 
     const metrics=overview.querySelectorAll('.metrics .metric');
     [stocks,goldTotal,otherFunds].forEach((value,i)=>metrics[i].querySelector('.mini-number').textContent=money(value));
@@ -3319,6 +3313,7 @@ function onlineRow(asset) {
   }
   const isFund=group=>group==='other_fund' || group==='gold_etf';
   const supportsAmount=group=>isFund(group) || group==='gold_acc' || isBankProduct(group);
+  const cmbGoldQuoteSource='招商银行积存金客户卖出价';
   const isCmbGold=asset=>asset.group==='gold_acc' &&
     (asset.goldSource==='cmb' || (asset.goldSource===undefined && /招商银行|招行/.test(asset.name)));
   const quoteKey=asset=>isCmbGold(asset)?'cmbGold':asset.code;
@@ -3452,6 +3447,20 @@ function onlineRow(asset) {
       list.append(row);
     }
   }
+  function priorCmbSellPrice(asset,quote) {
+    if (quote?.source!==cmbGoldQuoteSource) return null;
+    const previous=new Date(quote.date+'T00:00:00Z');
+    if (!Number.isFinite(previous.valueOf())) return null;
+    do { previous.setUTCDate(previous.getUTCDate()-1); }
+    while (previous.getUTCDay()===0 || previous.getUTCDay()===6);
+    const previousDate=previous.toISOString().slice(0,10);
+    if (asset.quote?.source===cmbGoldQuoteSource && asset.quote.date===previousDate) return asset.quote.price;
+    const saved=onlineDailyHistory.find(record=>record.date===previousDate)?.holdings.find(item=>
+      item.category==='gold_acc' && item.name===asset.name && item.marketDate===previousDate &&
+      item.source.split(' · ')[0]===cmbGoldQuoteSource && Number.isFinite(item.price) && item.price>0);
+    return saved?.price ?? null;
+  }
+
   function syncHoldings(recordDay=false) {
     const marketDate=today();
     const editors=new Map();
@@ -3460,13 +3469,15 @@ function onlineRow(asset) {
       const price=quote?.price ?? asset.price;
       const value=asset.manualValue ?? round(asset.qty*price);
       const pnl=round(value-asset.basis);
-      const dailyComparable=asset.manualValue==null && quote?.previousClose>0 && (asset.group!=='stocks' || quote.date===marketDate);
-      const previousClose=dailyComparable?quote.previousClose:null;
-      const dailyChange=previousClose!==null?(price-previousClose)*asset.qty:null;
+      const comparablePrice=quote?.previousClose ?? priorCmbSellPrice(asset,quote);
+      const dailyComparable=asset.qty>0 && comparablePrice>0 && (asset.group!=='stocks' || quote.date===marketDate);
+      const previousClose=dailyComparable?comparablePrice:null;
+      const dailyChange=previousClose!==null?round((price-previousClose)*asset.qty):null;
       const dailyRate=previousClose!==null?(price/previousClose-1)*100:null;
       const unit=asset.group==='stocks'?ledgerT('股'):asset.group==='gold_acc'?ledgerT('克'):ledgerT('份');
       editors.set(asset.name,{asset,code:asset.code});
       return {...asset,acct:accountName(asset.group),unit,price,value,pnl,dailyChange,dailyRate,previousClose,
+        cmbComparison:previousClose!==null && quote?.source===cmbGoldQuoteSource,
         quoteDate:quote?.date,date:quote?.date ?? asset.date,fallback:!quote || asset.manualValue!=null,
         rate:asset.basis>0?pnl/asset.basis*100:null,cost:asset.qty>0?asset.basis/asset.qty:null,
         source:quote ? [quote.source,quote.time,quote.cached?'缓存':''].filter(Boolean).join(' · ') : asset.manualValue!=null?'按录入金额估值':'手动录入',remark:isBankProduct(asset.group)?bankProductDetails(asset,marketDate):asset.manualValue!=null && quote ? ledgerT(asset.group==='gold_acc'?'已取得银行报价。补录克重后可按报价更新市值。':'已显示单位净值。补录份额后可用净值更新持仓市值。') : ''};
@@ -3582,7 +3593,7 @@ function onlineRow(asset) {
     if (success!==true || data?.QuotedPrice!==true || !stamp || !Number.isFinite(price) || price<=0) throw Error();
     const [,year,month,day,time]=stamp;
     const date=year+'-'+month+'-'+day;
-    return {price,date,time,previousClose:null,source:'招商银行积存金客户卖出价'};
+    return {price,date,time,previousClose:null,source:cmbGoldQuoteSource};
   }
 
   async function fetchDefaultQuotes(codes) {
@@ -3900,7 +3911,10 @@ function onlineRow(asset) {
             (asset.quote?.date===item.date && asset.quote.time && (!item.time || item.time<asset.quote.time))) return asset;
         const cached=data.errors.includes(code);
         if (!cached) received++;
-        return {...asset,quote:{...item,cached}};
+        const previousClose=item.previousClose ?? (item.source===cmbGoldQuoteSource &&
+          asset.quote?.source===cmbGoldQuoteSource && asset.quote.date===item.date ? asset.quote.previousClose : null)
+          ?? priorCmbSellPrice(asset,item);
+        return {...asset,quote:{...item,previousClose,cached}};
       });
       persist({...book,holdings});
       syncHoldings(!stocksOnly && received>0);
