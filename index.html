@@ -50,34 +50,131 @@ nav.tabs{display:flex;gap:5px;border-bottom:1px solid #dfe5ef;margin-bottom:24px
     margin: 0 8px 2px 0;
   }
   .actions { gap: 8px; }
-  .page > .top {
+  .page > .ledger-header {
     display:grid;
-    grid-template-columns:minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns:minmax(0, 1fr) auto;
+    align-items:start;
+    gap:20px 24px;
+    padding:4px 0 0;
+  }
+  .ledger-identity {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
     align-items:center;
-    gap:clamp(16px, 3vw, 40px);
-  }
-  .page > .top h1 { overflow-wrap:anywhere; }
-  .page > .top .actions {
+    gap:14px;
     min-width:0;
-    display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  .ledger-header .ledger-identity .site-mark {
+    width:clamp(44px,5.5vw,58px);
+    margin:0;
+    border-radius:14px;
+    transition:transform .18s ease;
+  }
+  .ledger-identity .site-mark:hover { transform:translateY(-2px); }
+  .ledger-header .ledger-identity h1 {
+    margin:0 0 5px;
+    overflow-wrap:anywhere;
+    font-size:clamp(25px,3.1vw,43px);
+    letter-spacing:-.038em;
+    line-height:1.12;
+  }
+  .ledger-identity .datepill { font-variant-numeric:tabular-nums; }
+  .ledger-header #ledgerLanguage {
+    align-self:center;
+    min-inline-size:64px;
+    color:var(--ink);
+    background:var(--surface);
+    font-variant-numeric:tabular-nums;
+  }
+  .ledger-header .actions {
+    grid-column:1 / -1;
+    display:flex;
+    flex-direction:column;
     align-items:stretch;
-  }
-  .page > .top .actions .btn {
+    gap:0;
     min-width:0;
-    padding-inline:10px;
+  }
+  .ledger-action-bar {
+    display:grid;
+    grid-template-columns:minmax(0, 360px) minmax(0, 430px);
+    align-items:start;
+    justify-content:space-between;
+    gap:12px 20px;
+  }
+  .ledger-action-group {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  .ledger-action-tools { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ledger-header .actions .btn {
+    box-sizing:border-box;
+    min-width:0;
+    min-height:42px;
+    padding:9px 10px;
     white-space:normal;
     overflow-wrap:anywhere;
     line-height:1.25;
   }
-  @media (max-width: 1050px) {
-    .page > .top { grid-template-columns:minmax(0,1fr); align-items:start; }
+  .ledger-header .actions #refreshMarketTop { font-weight:750; }
+  .ledger-header .actions .btn:not(#refreshMarketTop):hover {
+    color:var(--ink);
+    background:var(--raised);
   }
-  @media (max-width: 520px) {
-    .page > .top .actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ledger-tools-menu { position:relative; min-width:0; }
+  .ledger-tools-menu > summary {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    list-style:none;
+    cursor:pointer;
+    text-align:center;
   }
-  #topRefreshStatus { grid-column:1 / -1; order:5; }
-  #topRefreshStatus[hidden] { display: none; }
+  .ledger-tools-menu > summary::-webkit-details-marker { display:none; }
+  .ledger-tools-menu > summary::after {
+    content:'';
+    flex:none;
+    width:6px;
+    height:6px;
+    border-right:1.5px solid currentColor;
+    border-bottom:1.5px solid currentColor;
+    margin-top:-3px;
+    transform:rotate(45deg);
+  }
+  .ledger-tools-menu:not([open]) .ledger-tools-panel { display:none; }
+  .ledger-tools-menu[open] > summary::after { margin-top:3px; transform:rotate(225deg); }
+  .ledger-tools-panel {
+    position:absolute;
+    z-index:12;
+    top:calc(100% + 7px);
+    right:0;
+    display:grid;
+    gap:4px;
+    width:min(245px,calc(100vw - 44px));
+    padding:6px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:var(--card);
+    box-shadow:0 12px 32px #0006;
+  }
+  .ledger-header .ledger-tools-panel .btn { width:100%; text-align:left; }
+  .ledger-header #marketStatusTop:not(:empty) { margin-top:9px; }
+  @media (max-width: 720px) {
+    .page > .ledger-header { gap:16px 12px; }
+    .ledger-action-bar { grid-template-columns:minmax(0,1fr); gap:8px; }
+  }
+  @media (max-width: 380px) {
+    .ledger-identity { gap:9px; }
+    .ledger-header .actions .btn { padding-inline:6px; }
+    .ledger-tools-menu > summary { gap:5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ledger-header .ledger-identity .site-mark { transition:none; transform:none; }
+  }
+  @media print {
+    .ledger-header #ledgerLanguage { display:none; }
+  }
   .btn, .filter-btn, .search {
     background: var(--surface); border-color: transparent; color: var(--ink); border-radius: 8px;
   }
@@ -389,43 +486,74 @@ nav.tabs{display:flex;gap:5px;border-bottom:1px solid #dfe5ef;margin-bottom:24px
 th[aria-sort]:not([aria-sort="none"]) .holding-sort { color: var(--gold); }
 th[aria-sort]:not([aria-sort="none"]) .holding-sort span { opacity: 1; }
 @media screen {
-  .market-loading, .market-updated { position: relative; }
-  .market-loading::before, .market-updated::before {
-    content: ''; position: absolute; z-index: 1; top: -5px; left: 0; right: 0; height: 4px;
-    border-radius: 999px; pointer-events: none; background-color: var(--border);
+  #refreshMarketTop {
+    position:relative; isolation:isolate; overflow:hidden;
+    display:inline-flex; align-items:center; justify-content:center; gap:.55em;
   }
-  .market-loading::before {
-    background-image: linear-gradient(90deg, transparent, var(--gold) 25%, var(--gold) 75%, transparent);
-    background-size: 32% 100%; background-repeat: no-repeat;
-    animation: market-loading-bar .95s ease-in-out infinite alternate;
+  #refreshMarketTop::before {
+    content:""; box-sizing:border-box; flex:none; inline-size:1.05em; block-size:1.05em;
+    background:currentColor;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 7v5h-5M4 17v-5h5M19.4 10A7.5 7.5 0 0 0 6 6.7M4.6 14A7.5 7.5 0 0 0 18 17.3'/%3E%3C/svg%3E") center / contain no-repeat;
   }
-  .market-updated::before {
-    background: var(--gold); transform-origin: left center;
-    animation: market-finish-bar .6s ease-out both;
+  #refreshMarketTop[data-refresh-state="loading"] { opacity:.95; }
+  #refreshMarketTop[data-refresh-state="loading"]::before {
+    background:none; mask:none; border:2px solid #21180c44;
+    border-top-color:currentColor; border-radius:50%;
+    animation:market-spin .82s linear infinite;
   }
+  #refreshMarketTop[data-refresh-state="loading"]::after {
+    content:""; position:absolute; inset:auto 0 0; height:2px; pointer-events:none;
+    background:#21180c25 linear-gradient(90deg,transparent,#21180c9c,transparent) 0 0 / 42% 100% no-repeat;
+    animation:market-sweep 1.35s ease-in-out infinite alternate;
+  }
+  #refreshMarketTop[data-refresh-state="updated"]::before {
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4.5 4.5L19 7'/%3E%3C/svg%3E");
+  }
+  #refreshMarketTop:is([data-refresh-state="partial"],[data-refresh-state="notice"])::before {
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 8v4m0 3h.01'/%3E%3C/svg%3E");
+  }
+  :is(#overview,#details):is(.market-loading,.market-updated,.market-partial) {
+    position:relative;
+  }
+  :is(#overview,#details):is(.market-loading,.market-updated,.market-partial)::before {
+    content:""; position:absolute; z-index:1; inset:-6px 0 auto; height:2px;
+    border-radius:999px; pointer-events:none;
+  }
+  :is(#overview,#details).market-loading::before {
+    background:var(--border) linear-gradient(90deg,transparent,#e9c991,transparent) 0 0 / 38% 100% no-repeat;
+    animation:market-sweep 1.35s ease-in-out infinite alternate;
+  }
+  :is(#overview,#details):is(.market-updated,.market-partial)::before {
+    background:var(--gold); transform-origin:left center;
+    animation:market-finish .62s ease-out both;
+  }
+  :is(#overview,#details).market-partial::before { background:#a99881; }
   .market-digit {
-    display: inline-block; position: relative; overflow: hidden; vertical-align: bottom;
-    font-variant-numeric: tabular-nums;
+    display:inline-block; position:relative; overflow:hidden; vertical-align:bottom;
+    font-variant-numeric:tabular-nums;
   }
-  .market-digit > span { display: inline-block; animation: market-digit-in .38s cubic-bezier(.2,.7,.3,1) both; }
+  .market-digit > span { display:inline-block; animation:market-digit-in .34s cubic-bezier(.2,.75,.25,1) both; }
   .market-digit::after {
-    content: attr(data-previous) / ''; position: absolute; inset: 0; text-align: center; pointer-events: none;
-    animation: market-digit-out .38s cubic-bezier(.2,.7,.3,1) both;
+    content:attr(data-previous) / ""; position:absolute; inset:0; text-align:center; pointer-events:none;
+    animation:market-digit-out .34s cubic-bezier(.2,.75,.25,1) both;
   }
-  .market-digit > span, .market-digit::after { animation-delay: var(--digit-delay, 0ms); }
-  @keyframes market-loading-bar { from { background-position: 0% 0; } to { background-position: 100% 0; } }
-  @keyframes market-finish-bar {
-    0% { transform: scaleX(.68); opacity: 1; }
-    55% { transform: scaleX(1); opacity: 1; }
-    100% { transform: scaleX(1); opacity: 0; }
+  .market-digit > span, .market-digit::after { animation-delay:var(--digit-delay,0ms); }
+  @keyframes market-spin { to { transform:rotate(360deg); } }
+  @keyframes market-sweep { to { background-position:100% 0; } }
+  @keyframes market-finish {
+    0% { transform:scaleX(.72); opacity:.8; }
+    45% { transform:scaleX(1); opacity:.8; }
+    100% { transform:scaleX(1); opacity:0; }
   }
-  @keyframes market-digit-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
-  @keyframes market-digit-out { from { transform: translateY(0); opacity: .65; } to { transform: translateY(-100%); opacity: 0; } }
+  @keyframes market-digit-in { from { transform:translateY(.8em); opacity:0; } to { transform:translateY(0); opacity:1; } }
+  @keyframes market-digit-out { from { transform:translateY(0); opacity:.75; } to { transform:translateY(-.8em); opacity:0; } }
   @media (prefers-reduced-motion: reduce) {
-    .market-loading::before { animation: none; background-size: 100% 100%; }
-    .market-updated::before { display: none; }
-    .market-digit > span { animation: none; }
-    .market-digit::after { display: none; }
+    #refreshMarketTop[data-refresh-state="loading"]::before { animation:none; }
+    #refreshMarketTop[data-refresh-state="loading"]::after,
+    :is(#overview,#details).market-loading::before { animation:none; background-size:100% 100%; }
+    :is(#overview,#details):is(.market-updated,.market-partial)::before,
+    .market-digit > span { animation:none; }
+    .market-digit::after { display:none; }
   }
 }
 .overview-primary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(20px, 4vw, 60px); align-items: start; }
@@ -992,6 +1120,7 @@ const ledgerMessages=Object.freeze({
   "证券账户累计盈亏": "Cumulative brokerage P/L",
   "口径调整额 = 股票净成本 + 证券可用现金 − 证券累计净投入。": "Basis adjustment = net stock cost + available brokerage cash \u2212 net brokerage funding.",
   "在账户与行情设置填写证券累计净投入后，即可核对证券账户累计盈亏。": "Enter net brokerage funding in Account and quote settings to reconcile cumulative brokerage P/L.",
+  "更多工具": "More tools",
   "投资账本 · 线上版": "Investment ledger",
   "返回站点介绍": "Back to introduction",
   "投资全景": "Portfolio Panorama",
@@ -1599,8 +1728,37 @@ if (ledgerEnglish) {
   </div>
 </section>
 <main class="page">
-<header class="top"><div><span class="eyebrow">投资账本 · 线上版</span><h1><a class="site-mark" href="./index.html" aria-label="返回站点介绍"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#201b15"/><path d="M17 46V32l8-6v20zm11 0V24l8-6v28zm11 0V28l8-6v24z" fill="#e4c28b"/></svg></a>投资全景</h1><time id="headerToday" class="datepill"></time> </div><div class="actions"><button id="ledgerLanguage" class="btn" type="button">EN</button><button id="openCodexHandoff" class="btn" type="button">账本 AI 助手</button><button id="privacyToggle" type="button" class="btn" aria-controls="ledgerData" aria-pressed="false" hidden>隐藏数据</button><button data-private-control id="refreshMarketTop" type="button" class="btn dark">一键刷新</button><span data-private-control id="topRefreshStatus" class="muted" role="status" hidden></span><button data-private-control class="btn" onclick="window.print()">打印 / 保存 PDF</button><button data-private-control class="btn dark" id="exportCsv">导出持仓 CSV</button></div></header>
-<p id="marketStatusTop" class="muted" role="status"></p>
+<header class="top ledger-header">
+  <div class="ledger-identity">
+    <a class="site-mark" href="./index.html" aria-label="返回站点介绍"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#201b15"/><path d="M17 46V32l8-6v20zm11 0V24l8-6v28zm11 0V28l8-6v24z" fill="#e4c28b"/></svg></a>
+    <div>
+      <h1>投资全景</h1>
+      <time id="headerToday" class="datepill"></time>
+    </div>
+  </div>
+  <button id="ledgerLanguage" class="btn" type="button">EN</button>
+  <div class="actions">
+    <div class="ledger-action-bar">
+      <div class="ledger-action-group">
+        <button data-private-control id="refreshMarketTop" type="button" class="btn dark">一键刷新</button>
+        <button id="openCodexHandoff" class="btn" type="button">账本 AI 助手</button>
+      </div>
+      <div class="ledger-action-group ledger-action-tools">
+        <button id="privacyToggle" type="button" class="btn" aria-controls="ledgerData" aria-pressed="false" hidden>隐藏数据</button>
+        <button id="ledgerLock" class="btn" type="button" title="快捷键：Option + Q（Windows：Alt + Q）" aria-keyshortcuts="Alt+Q">锁屏</button>
+        <details class="ledger-tools-menu" id="ledgerToolsMenu">
+          <summary class="btn">更多工具</summary>
+          <div class="ledger-tools-panel">
+            <button data-private-control id="ledgerPrint" class="btn" type="button">打印 / 保存 PDF</button>
+            <button data-private-control id="exportCsv" class="btn" type="button">导出持仓 CSV</button>
+            <button id="ledgerChangePassword" class="btn" type="button" hidden>修改密码</button>
+          </div>
+        </details>
+      </div>
+    </div>
+    <p data-private-control id="marketStatusTop" class="muted" role="status"></p>
+  </div>
+</header>
 <p id="privacyNotice" role="status" hidden>投资数据已隐藏</p>
 <div id="ledgerData">
 <nav class="tabs"><a href="#overview">账户总览</a><a href="#accounts">账户核对</a><a href="#details">持仓明细</a><a href="#risk">组合风险</a><a href="#weekly-risk">周风险分析</a><a href="#discipline">投资纪律</a><a href="#reviews">持仓记录</a><a href="#method">统计说明</a></nav>
@@ -1822,6 +1980,27 @@ if (ledgerEnglish) {
 </main>
 <script>
 ledgerLocalize(document.querySelector('main.page'));
+(() => {
+  const menu=document.getElementById('ledgerToolsMenu');
+  const trigger=menu.querySelector('summary');
+  document.addEventListener('click',event=>{
+    if (menu.open && !menu.contains(event.target)) menu.open=false;
+  });
+  menu.addEventListener('keydown',event=>{
+    if (event.key!=='Escape' || !menu.open) return;
+    menu.open=false;
+    trigger.focus();
+  });
+  menu.querySelector('.ledger-tools-panel').addEventListener('click',event=>{
+    if (!event.target.closest('button')) return;
+    menu.open=false;
+    if (!document.getElementById('portfolioLockDialog')?.open) trigger.focus();
+  });
+  document.getElementById('ledgerPrint').addEventListener('click',()=>{
+    menu.open=false;
+    window.print();
+  });
+})();
 const entries=[];
 let onlineBaseline=null;
 const bankProductLabels={
@@ -3046,57 +3225,79 @@ function onlineRow(asset) {
   const byId = id => document.getElementById(id);
   const status = byId('marketStatus');
   const topStatus = byId('marketStatusTop');
-  new MutationObserver(()=>{ topStatus.textContent=status.textContent; })
-    .observe(status,{childList:true});
+  status.setAttribute('aria-live','off');
+  new MutationObserver(()=>{
+    const message=status.textContent;
+    if (topStatus.textContent!==message) topStatus.textContent=message;
+  }).observe(status,{childList:true});
   const button = byId('refreshMarket');
   const topButton = byId('refreshMarketTop');
-  const originalTopLabel = topButton.textContent;
+  const originalTopLabel = topButton.textContent.trim();
   const refreshSections = ['overview','accounts','details','risk','weekly-risk','discipline'].map(byId);
-  const digitTargets = '.big-num, .mini-number, .overview-facts dd, .legendrow .num, .donut-center strong, .loss-line .num, #goldOverviewPnl, td.num';
+  const animatedValues = byId('overview').querySelectorAll('.big-num, .mini-number, .overview-facts dd');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const activeDigits = [];
+  let previousValues = new Map();
   let animationCleanup;
   function cleanDigits() {
-    document.querySelectorAll('.market-digit').forEach(digit=>{
-      digit.replaceWith(document.createTextNode(digit.textContent));
-    });
+    for (const digit of activeDigits) digit.replaceWith(document.createTextNode(digit.textContent));
+    activeDigits.length=0;
   }
-  function rollDigits(section) {
-    for (const element of section.querySelectorAll(digitTargets)) {
-      if (!element.getClientRects().length) continue;
-      const walker = document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
-      const nodes = [];
-      while (walker.nextNode()) if (/\d/.test(walker.currentNode.data)) nodes.push(walker.currentNode);
-      let delay = 0;
-      for (const node of nodes) {
-        const fragment = document.createDocumentFragment();
-        for (const character of node.data) {
-          if (!/\d/.test(character)) {
-            fragment.append(character);
-            continue;
-          }
-          const digit = document.createElement('span');
-          const face = document.createElement('span');
-          digit.className = 'market-digit';
-          digit.dataset.previous = String((Number(character)+9)%10);
-          digit.style.setProperty('--digit-delay',Math.min(delay,100)+'ms');
-          face.textContent = character;
-          digit.append(face);
-          fragment.append(digit);
-          delay+=14;
+  function rollChangedDigits() {
+    for (const [element,previous] of previousValues) {
+      const current=element.textContent;
+      if (current===previous || element.childElementCount) continue;
+      const before=previous.match(/[0-9]/g) ?? [];
+      const count=(current.match(/[0-9]/g) ?? []).length;
+      if (!before.length || !count) continue;
+      const fragment=document.createDocumentFragment();
+      let index=0;
+      for (const character of current) {
+        if (!/[0-9]/.test(character)) {
+          fragment.append(character);
+          continue;
         }
-        node.replaceWith(fragment);
+        const oldDigit=before[before.length-count+index++];
+        if (oldDigit===character) {
+          fragment.append(character);
+          continue;
+        }
+        const digit=document.createElement('span');
+        const face=document.createElement('span');
+        digit.className='market-digit';
+        digit.dataset.previous=oldDigit ?? '';
+        digit.style.setProperty('--digit-delay',Math.min(index*14,100)+'ms');
+        face.textContent=character;
+        digit.append(face);
+        fragment.append(digit);
+        activeDigits.push(digit);
       }
+      element.replaceChildren(fragment);
     }
   }
   function setRefreshAnimation(phase) {
     clearTimeout(animationCleanup);
     cleanDigits();
+    const loading=phase==='loading';
+    const completed=phase==='updated' || phase==='partial';
     for (const section of refreshSections) {
-      section.classList.toggle('market-loading',phase==='loading');
+      section.classList.toggle('market-loading',loading);
       section.classList.toggle('market-updated',phase==='updated');
-      section.setAttribute('aria-busy',String(phase==='loading'));
-      if (phase==='updated' && !matchMedia('(prefers-reduced-motion: reduce)').matches) rollDigits(section);
+      section.classList.toggle('market-partial',phase==='partial');
+      if (loading) section.setAttribute('aria-busy','true');
+      else section.removeAttribute('aria-busy');
     }
-    if (phase==='updated') animationCleanup=setTimeout(cleanDigits,650);
+    if (loading) {
+      topButton.setAttribute('aria-busy','true');
+      previousValues=reducedMotion.matches?new Map():new Map([...animatedValues].map(node=>[node,node.textContent]));
+    } else {
+      topButton.removeAttribute('aria-busy');
+      if (completed && !reducedMotion.matches) rollChangedDigits();
+      previousValues.clear();
+    }
+    if (phase==='idle') delete topButton.dataset.refreshState;
+    else topButton.dataset.refreshState=phase;
+    if (!loading && phase!=='idle') animationCleanup=setTimeout(()=>setRefreshAnimation('idle'),850);
   }
   const key='investment-panorama-online-portfolio-v2';
   const currency=new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'});
@@ -3638,7 +3839,11 @@ function onlineRow(asset) {
   async function refresh(stocksOnly=false) {
     const requestedEndpoint=book.endpoint;
     if (button.disabled) return;
-    if (byId('assetsTable').querySelector('.holding-editor')) { status.textContent=ledgerT('请先保存或取消当前行操作。'); return; }
+    if (byId('assetsTable').querySelector('.holding-editor')) {
+      if (!stocksOnly) setRefreshAnimation('notice');
+      status.textContent=ledgerT('请先保存或取消当前行操作。');
+      return;
+    }
     const usesDefault=!requestedEndpoint;
     const eligible=asset=>(asset.qty>0 || asset.manualValue!=null) && quoteKey(asset) &&
       (!stocksOnly || asset.group==='stocks') && (!usesDefault || asset.group!=='gold_acc' || isCmbGold(asset));
@@ -3646,6 +3851,7 @@ function onlineRow(asset) {
     const codes=[...new Set(candidates.map(quoteKey))];
     const skippedGold=!stocksOnly && book.holdings.some(asset=>asset.group==='gold_acc' && !eligible(asset));
     if (!codes.length) {
+      if (!stocksOnly) setRefreshAnimation('notice');
       syncHoldings();
       status.textContent=skippedGold
         ? ledgerT('默认行情支持沪深股票、基金和招商银行积存金。其他银行积存金可手动更新。')
@@ -3656,6 +3862,12 @@ function onlineRow(asset) {
     }
     button.disabled=topButton.disabled=true;
     topButton.textContent=ledgerT('刷新中…');
+    let phase='idle';
+    const earliestFinish=performance.now()+(stocksOnly?0:380);
+    const waitForLoadingFeedback=async()=>{
+      const remaining=earliestFinish-performance.now();
+      if (remaining>0) await new Promise(resolve=>setTimeout(resolve,remaining));
+    };
     if (!stocksOnly) setRefreshAnimation('loading');
     status.textContent=stocksOnly?ledgerT('正在更新股票报价…'):ledgerT('正在读取行情…');
     try {
@@ -3676,6 +3888,7 @@ function onlineRow(asset) {
         const bank=await fetchDefaultQuotes(['cmbGold']);
         data={quotes:{...data.quotes,...bank.quotes},errors:[...data.errors,...bank.errors]};
       }
+      await waitForLoadingFeedback();
       if(book.endpoint!==requestedEndpoint) return;
       let received=0;
       const holdings=book.holdings.map(asset=>{
@@ -3691,18 +3904,21 @@ function onlineRow(asset) {
       });
       persist({...book,holdings});
       syncHoldings(!stocksOnly && received>0);
-      if (!stocksOnly) setRefreshAnimation('updated');
+      const partial=received<candidates.length || skippedGold;
+      phase=received?(partial?'partial':'updated'):'notice';
       status.textContent=received ? (stocksOnly?ledgerT('股票报价已刷新 ')+received+ledgerT(' 项。'):ledgerT('有效刷新 ')+received+ledgerT(' 项，已保存当天快照。'))
         : usesDefault && data.errors.length===codes.length ? ledgerT('暂未取得行情，保留现有价格。')
           : ledgerT('未收到新行情，保留已有报价。');
-      if (received && data.errors.length) status.textContent+=' '+ledgerT('部分代码未更新，保留原报价或录入价格。');
+      if (received && received<candidates.length) status.textContent+=' '+ledgerT('部分代码未更新，保留原报价或录入价格。');
       if (skippedGold) status.textContent+=' '+ledgerT('未接入报价的积存金维持录入估值。');
     } catch {
-      setRefreshAnimation('idle');
+      await waitForLoadingFeedback();
+      phase='notice';
       status.textContent=ledgerT('行情刷新失败，已保留现有数据。请检查服务地址及跨域设置。');
     } finally {
       button.disabled=topButton.disabled=false;
       topButton.textContent=originalTopLabel;
+      if (!stocksOnly) setRefreshAnimation(phase);
     }
   }
   window.onlinePortfolio={
@@ -3804,18 +4020,8 @@ function onlineRow(asset) {
   const pin = document.getElementById('portfolioPin');
   const status = document.getElementById('portfolioLockStatus');
   const cancel = document.getElementById('portfolioLockCancel');
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'btn';
-  button.textContent = ledgerT('锁屏');
-  button.title = ledgerT('快捷键：Option + Q（Windows：Alt + Q）');
-  button.setAttribute('aria-keyshortcuts','Alt+Q');
-  document.querySelector('.actions').append(button);
-  const changeButton = document.createElement('button');
-  changeButton.type = 'button';
-  changeButton.className = 'btn';
-  changeButton.textContent = ledgerT('修改密码');
-  button.after(changeButton);
+  const button = document.getElementById('ledgerLock');
+  const changeButton = document.getElementById('ledgerChangePassword');
   const newPin = document.getElementById('portfolioNewPin');
   const isIntro=document.documentElement.hasAttribute('data-intro');
   let entering = !isIntro;
