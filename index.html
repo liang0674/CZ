@@ -441,6 +441,7 @@ th[aria-sort]:not([aria-sort="none"]) .holding-sort span { opacity: 1; }
     margin-top: 28px; padding: 16px 19px; border-radius: 9px;
     background: #0b0c0e56; grid-template-columns: repeat(4,minmax(0,1fr));
   }
+  .overview-facts.brokerage-bridge { grid-template-columns:repeat(auto-fit,minmax(min(100%, 170px),1fr)); }
   .overview-facts dt { font-size: 12px; color: var(--muted); }
   .overview-facts dd { color: var(--ink); font-size: clamp(14px, 1.36vw, 19px); font-weight: 650; margin-top: 3px; }
   .overview-holdings { margin-top: 16px; padding: 20px clamp(20px, 2.8vw, 36px) 23px; }
@@ -973,6 +974,12 @@ const ledgerMessages=Object.freeze({
   "股票今日收益率": "Stock daily return",
   "仅股票行情 · ": "Stock quotes only \u00b7 ",
   " 只股票。收益率以这些股票的昨收市值为基数。": " stocks. Return uses the prior-close value of these stocks.",
+  "证券盈亏核对": "Brokerage P/L reconciliation",
+  "股票持仓盈亏": "Stock holding P/L",
+  "核算口径调整额": "Accounting basis adjustment",
+  "证券账户累计盈亏": "Cumulative brokerage P/L",
+  "口径调整额 = 股票净成本 + 证券可用现金 − 证券累计净投入。": "Basis adjustment = net stock cost + available brokerage cash \u2212 net brokerage funding.",
+  "在账户与行情设置填写证券累计净投入后，即可核对证券账户累计盈亏。": "Enter net brokerage funding in Account and quote settings to reconcile cumulative brokerage P/L.",
   "投资账本 · 线上版": "Investment ledger",
   "返回站点介绍": "Back to introduction",
   "投资全景": "Portfolio Panorama",
@@ -1657,7 +1664,16 @@ if (ledgerEnglish) {
   </details>
 </section>
 
-<section class="section" id="accounts"><details class="account-disclosure"><summary class="header-row"><div><h2 class="section-title">账户级核对</h2></div></summary><p class="section-subtitle">证券账户、基金账户、积存金与存款理财分别核对。证券现金已包含在证券账户内。</p><div class="card account-summary"><div class="table-wrap"><table class="table"><thead><tr><th>账户</th><th class="num">投入 / 估算成本</th><th class="num">当前市值</th><th class="num">账户盈亏</th><th class="num">收益率</th></tr></thead><tbody><tr><td><strong>证券账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td><strong>基金账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td><strong>积存金账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td><strong>存款与理财</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr></tbody><tfoot><tr><td><strong>合计</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr></tfoot></table></div></div><p class="callout"></p><details class="v2-panel"><summary>成交记录与证券现金流水</summary><ul id="stockCashLedger" class="v2-notes"></ul></details></details></section>
+<section class="section" id="accounts"><details class="account-disclosure"><summary class="header-row"><div><h2 class="section-title">账户级核对</h2></div></summary><p class="section-subtitle">证券账户、基金账户、积存金与存款理财分别核对。证券现金已包含在证券账户内。</p><div class="card account-summary"><div class="table-wrap"><table class="table"><thead><tr><th>账户</th><th class="num">投入 / 估算成本</th><th class="num">当前市值</th><th class="num">账户盈亏</th><th class="num">收益率</th></tr></thead><tbody><tr><td><strong>证券账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td><strong>基金账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td><strong>积存金账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td><strong>存款与理财</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr></tbody><tfoot><tr><td><strong>合计</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr></tfoot></table></div></div><p class="callout"></p>
+<div class="card card-pad v2-panel" aria-labelledby="brokerageBridgeTitle">
+  <h3 id="brokerageBridgeTitle">证券盈亏核对</h3>
+  <dl class="overview-facts brokerage-bridge">
+    <div><dt>股票持仓盈亏</dt><dd id="brokerageHoldingPnl">—</dd></div>
+    <div><dt>核算口径调整额</dt><dd id="brokerageBasisAdjustment">—</dd></div>
+    <div><dt>证券账户累计盈亏</dt><dd id="brokerageNetPnl">—</dd></div>
+  </dl>
+  <p id="brokerageBridgeNote" class="muted"></p>
+</div><details class="v2-panel"><summary>成交记录与证券现金流水</summary><ul id="stockCashLedger" class="v2-notes"></ul></details></details></section>
 <section class="section" aria-labelledby="dailyTrendTitle">
   <div class="card card-pad">
     <h2 id="dailyTrendTitle" class="section-title">每日持仓盈亏曲线</h2>
@@ -2940,6 +2956,13 @@ function onlineRow(asset) {
     document.getElementById('overviewBankValue').textContent=money(bankValue);
     setFinancial(document.getElementById('overviewBankPnl'),bankingProductsAccount.pnl);
     const stockPnl=sum(group('stocks'),'pnl');
+    const basisAdjustment=estimated?null:roundLedgerAmount(stockAccount.pnl-stockPnl);
+    setFinancial(document.getElementById('brokerageHoldingPnl'),stockPnl);
+    setFinancial(document.getElementById('brokerageBasisAdjustment'),basisAdjustment,value=>value===null?'—':money(value));
+    setFinancial(document.getElementById('brokerageNetPnl'),estimated?null:stockAccount.pnl,value=>value===null?'—':money(value));
+    document.getElementById('brokerageBridgeNote').textContent=ledgerT(estimated
+      ? '在账户与行情设置填写证券累计净投入后，即可核对证券账户累计盈亏。'
+      : '口径调整额 = 股票净成本 + 证券可用现金 − 证券累计净投入。');
     const otherPnl=sum(group('other_fund'),'pnl');
     const goldAssets=[...group('gold_acc'),...group('gold_etf')];
     const knownGold=goldAssets.filter(asset=>asset.pnl!==null);
