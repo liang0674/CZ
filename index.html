@@ -50,6 +50,20 @@ nav.tabs{display:flex;gap:5px;border-bottom:1px solid #dfe5ef;margin-bottom:24px
     margin: 0 8px 2px 0;
   }
   .actions { gap: 8px; }
+  html[lang="en"]:not([data-intro]) .page > .top {
+    display:grid;
+    grid-template-columns:minmax(0, 1fr);
+    align-items:start;
+    gap:16px;
+  }
+  html[lang="en"]:not([data-intro]) .page > .top .actions {
+    min-width:0;
+    justify-content:flex-start;
+  }
+  html[lang="en"]:not([data-intro]) .page > .top h1 {
+    overflow-wrap:anywhere;
+  }
+
   #topRefreshStatus { flex-basis: 100%; order: 5; }
   #topRefreshStatus[hidden] { display: none; }
   .btn, .filter-btn, .search {
@@ -420,13 +434,13 @@ th[aria-sort]:not([aria-sort="none"]) .holding-sort span { opacity: 1; }
   }
   .overview-facts {
     margin-top: 28px; padding: 16px 19px; border-radius: 9px;
-    background: #0b0c0e56; grid-template-columns: 1fr 1fr 1.15fr;
+    background: #0b0c0e56; grid-template-columns: repeat(4,minmax(0,1fr));
   }
   .overview-facts dt { font-size: 12px; color: var(--muted); }
   .overview-facts dd { color: var(--ink); font-size: clamp(14px, 1.36vw, 19px); font-weight: 650; margin-top: 3px; }
   .overview-holdings { margin-top: 16px; padding: 20px clamp(20px, 2.8vw, 36px) 23px; }
   .overview-holdings h3 { color: var(--ink); font-weight: 700; }
-  .overview-holdings .metrics { margin-top: 14px; gap: 28px; }
+  .overview-holdings .metrics { margin-top: 14px; gap: 28px; grid-template-columns:repeat(auto-fit,minmax(min(100%, 230px),1fr)); }
   .overview-holdings .metric { padding: 0; }
   .overview-holdings .metric .mini-number { font-size: clamp(21px, 2.25vw, 31px); margin: 4px 0 5px; }
   .overview-charts { margin-top: 17px; }
@@ -446,12 +460,11 @@ th[aria-sort]:not([aria-sort="none"]) .holding-sort span { opacity: 1; }
     .overview-primary { grid-template-columns: 1fr; gap: 18px; }
     .overview-returns { padding: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .overview-returns .mini-number { font-size: clamp(21px, 4vw, 29px); }
-    .overview-facts { margin-top: 21px; gap: 12px; }
+    .overview-facts { margin-top: 21px; gap: 12px; grid-template-columns:repeat(2,minmax(0,1fr)); }
   }
   @media (max-width: 560px) {
     .overview-lead { padding: 23px 18px; }
     .overview-facts { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; }
-    .overview-facts > div:last-child { grid-column: 1 / -1; }
     .overview-holdings { padding: 17px 18px 20px; }
     .overview-holdings .metrics { gap: 14px; }
     .overview-holdings .metric { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; gap: 2px 8px; }
@@ -911,6 +924,35 @@ const ledgerEnglish=(()=>{
   try { return localStorage.getItem(portfolioLanguageKey)==='en'; } catch { return false; }
 })();
 const ledgerMessages=Object.freeze({
+  "存款与理财": "Deposits and wealth products",
+  "活期存款": "Demand deposit",
+  "定期存款": "Term deposit",
+  "银行理财": "Bank wealth product",
+  "活期存款余额": "Demand deposit balance",
+  "存款与理财盈亏": "Deposit and wealth product P/L",
+  "存款与理财按已录入金额计算。": "Deposits and wealth products use the balances you enter.",
+  "按银行录入金额估值": "Based on balances entered from your bank",
+  "银行本金（元）": "Principal (CNY)",
+  "银行显示金额（元）": "Balance shown by bank (CNY)",
+  "已入账且仍在持有的利息（元，可选）": "Credited interest still held (CNY, optional)",
+  "年利率（%）": "Annual interest rate (%)",
+  "起息日期": "Interest start date",
+  "到期日期": "Maturity date",
+  "到期日期（可选）": "Maturity date (optional)",
+  "赎回规则（可选）": "Redemption terms (optional)",
+  "可随时支取": "Available on demand",
+  "到期日期 · ": "Maturity \u00b7 ",
+  "已到期 · 请核对银行入账": "Matured \u00b7 Verify settlement with your bank",
+  "预计到期利息 · ": "Estimated interest at maturity \u00b7 ",
+  "预计利息按本金 × 年利率 × 实际天数 ÷ 365 估算。只将已入账且仍在持有的金额计入市值。": "Estimated interest uses principal \u00d7 annual rate \u00d7 actual days \u00f7 365. Only credited amounts you still hold count toward the balance.",
+  "请填写有效的起息日、到期日和年利率，到期日须晚于起息日。": "Enter valid interest start and maturity dates and an annual rate. Maturity must be after the start date.",
+  "请核对银行显示金额、本金和已入账利息。": "Check the bank balance, principal and credited interest.",
+  "证券现金和活期存款计入可用资金。定期与理财按银行实际金额计入总资产，到期后请核对实际入账。": "Available funds include brokerage cash and demand deposits. Term deposits and wealth products use actual bank amounts. Verify settlement after maturity.",
+  "证券账户、基金账户、积存金与存款理财分别核对。证券现金已包含在证券账户内。": "Brokerage, funds, gold and banking products are reconciled separately. Brokerage cash is already included in the brokerage account.",
+  "已按录入金额汇总。存款和银行理财可在持仓明细中更新。": "Totals use your entered balances. Update deposits and bank wealth products in Holdings.",
+  "账户可用资金": "Available funds",
+  "证券现金与活期存款": "Brokerage cash and demand deposits",
+  "买入或申购成本（元）": "Acquisition cost (CNY)",
   "投资账本 · 线上版": "Investment ledger",
   "返回站点介绍": "Back to introduction",
   "投资全景": "Portfolio Panorama",
@@ -1292,6 +1334,7 @@ const ledgerMessages=Object.freeze({
   "动态估值 · 含现金 · ": "Dynamic valuation · Includes cash · ",
   " 项使用录入值": " using manually entered values",
   "本地录入估值 · 含现金": "Local valuation · Includes cash",
+  "证券与黄金按当日报价估算，现金和存款理财不计入。": "Estimated from today’s market quotes. Cash, deposits and bank wealth products are excluded.",
   "股票、基金及黄金按当日报价估算，现金不计入。": "Estimated using today’s quotes for stocks, funds and gold, excluding cash.",
   "暂按股票估算（": "Stock-only estimate (",
   " 项）。": " holdings).",
@@ -1517,7 +1560,7 @@ if (ledgerEnglish) {
   </div>
 </section>
 <main class="page">
-<header class="top"><div><span class="eyebrow">投资账本 · 线上版</span><h1><a class="site-mark" href="./index.html" aria-label="返回站点介绍"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#201b15"/><path d="M17 46V32l8-6v20zm11 0V24l8-6v28zm11 0V28l8-6v24z" fill="#e4c28b"/></svg></a>投资全景</h1><time id="headerToday" class="datepill"></time> </div><div class="actions"><button id="openCodexHandoff" class="btn" type="button">账本 AI 助手</button><button id="privacyToggle" type="button" class="btn" aria-controls="ledgerData" aria-pressed="false" hidden>隐藏数据</button><button data-private-control id="refreshMarketTop" type="button" class="btn dark">一键刷新</button><span data-private-control id="topRefreshStatus" class="muted" role="status" hidden></span><button data-private-control class="btn" onclick="window.print()">打印 / 保存 PDF</button><button data-private-control class="btn dark" id="exportCsv">导出持仓 CSV</button></div></header>
+<header class="top"><div><span class="eyebrow">投资账本 · 线上版</span><h1><a class="site-mark" href="./index.html" aria-label="返回站点介绍"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#201b15"/><path d="M17 46V32l8-6v20zm11 0V24l8-6v28zm11 0V28l8-6v24z" fill="#e4c28b"/></svg></a>投资全景</h1><time id="headerToday" class="datepill"></time> </div><div class="actions"><button id="ledgerLanguage" class="btn" type="button">EN</button><button id="openCodexHandoff" class="btn" type="button">账本 AI 助手</button><button id="privacyToggle" type="button" class="btn" aria-controls="ledgerData" aria-pressed="false" hidden>隐藏数据</button><button data-private-control id="refreshMarketTop" type="button" class="btn dark">一键刷新</button><span data-private-control id="topRefreshStatus" class="muted" role="status" hidden></span><button data-private-control class="btn" onclick="window.print()">打印 / 保存 PDF</button><button data-private-control class="btn dark" id="exportCsv">导出持仓 CSV</button></div></header>
 <p id="marketStatusTop" class="muted" role="status"></p>
 <p id="privacyNotice" role="status" hidden>投资数据已隐藏</p>
 <div id="ledgerData">
@@ -1571,6 +1614,7 @@ if (ledgerEnglish) {
     <dl class="overview-facts">
       <div><dt>持仓市值</dt><dd id="overviewMarketValue">—</dd></div>
       <div><dt>证券可用现金</dt><dd id="overviewCash">—</dd></div>
+      <div><dt>活期存款余额</dt><dd id="overviewDemand">—</dd></div>
       <div><dt>估算投入 / 持仓成本</dt><dd id="overviewCapital">—</dd></div>
     </dl>
   </div>
@@ -1580,18 +1624,19 @@ if (ledgerEnglish) {
       <article class="metric"><div class="mini-label">股票</div><div class="mini-number">—</div><div class="hint">持仓盈亏 · <span id="overviewStockPnl">—</span></div></article>
       <article class="metric"><div class="mini-label">直接黄金</div><div class="mini-number">—</div><div class="hint">持仓盈亏 · <span id="goldOverviewPnl">—</span><span id="goldOverviewNote"></span></div></article>
       <article class="metric"><div class="mini-label">非黄金基金</div><div class="mini-number">—</div><div class="hint">持仓盈亏 · <span id="overviewOtherPnl">—</span></div></article>
+      <article class="metric"><div class="mini-label">存款与理财</div><div class="mini-number" id="overviewBankValue">—</div><div class="hint">持仓盈亏 · <span id="overviewBankPnl">—</span></div></article>
     </div>
   </div>
   <details id="overviewCharts" class="overview-charts">
     <summary>资产构成与盈亏图表</summary>
     <div class="grid charts">
-      <div class="card card-pad"><h3 class="chart-title">当前资产构成</h3><div class="chart-flex"><div class="donut"><div class="donut-center"><strong>资产占比</strong></div></div><div class="legend"><div class="legendrow"><span class="legend-name"><i style="background:#354cb6"></i>股票持仓</span><span class="num">—</span></div><div class="legendrow"><span class="legend-name"><i style="background:#c5a46f"></i>黄金积存金</span><span class="num">—</span></div><div class="legendrow"><span class="legend-name"><i style="background:#e0bd87"></i>黄金基金</span><span class="num">—</span></div><div class="legendrow"><span class="legend-name"><i style="background:#7a82a1"></i>其他基金</span><span class="num">—</span></div><div class="legendrow"><span class="legend-name"><i style="background:#78baa0"></i>证券现金</span><span class="num">—</span></div></div></div><p class="capture"></p></div>
-      <div class="card card-pad"><h3 class="chart-title">盈亏与账户差额</h3><p class="chart-subtitle"></p><div class="loss-item"><div class="loss-line"><span>黄金持仓盈亏</span><span class="num"><strong>—</strong><small>—</small></span></div><div class="loss-track"><div class="loss-fill fill-黄金"></div></div></div><div class="loss-item"><div class="loss-line"><span>其他基金持仓盈亏</span><span class="num"><strong>—</strong><small>—</small></span></div><div class="loss-track"><div class="loss-fill fill-基金"></div></div></div><div class="loss-item"><div class="loss-line"><span>证券账户净差额</span><span class="num"><strong>—</strong><small>—</small></span></div><div class="loss-track"><div class="loss-fill fill-股票"></div></div></div><p class="callout"></p></div>
+      <div class="card card-pad"><h3 class="chart-title">当前资产构成</h3><div class="chart-flex"><div class="donut"><div class="donut-center"><strong>资产占比</strong></div></div><div class="legend"><div class="legendrow"><span class="legend-name"><i style="background:#354cb6"></i>股票持仓</span><span class="num">—</span></div><div class="legendrow"><span class="legend-name"><i style="background:#c5a46f"></i>黄金积存金</span><span class="num">—</span></div><div class="legendrow"><span class="legend-name"><i style="background:#e0bd87"></i>黄金基金</span><span class="num">—</span></div><div class="legendrow"><span class="legend-name"><i style="background:#7a82a1"></i>其他基金</span><span class="num">—</span></div><div class="legendrow"><span class="legend-name"><i style="background:#78baa0"></i>证券现金</span><span class="num">—</span></div><div class="legendrow"><span class="legend-name"><i style="background:#aa8877"></i>存款与理财</span><span class="num">—</span></div></div></div><p class="capture"></p></div>
+      <div class="card card-pad"><h3 class="chart-title">盈亏与账户差额</h3><p class="chart-subtitle"></p><div class="loss-item"><div class="loss-line"><span>黄金持仓盈亏</span><span class="num"><strong>—</strong><small>—</small></span></div><div class="loss-track"><div class="loss-fill fill-黄金"></div></div></div><div class="loss-item"><div class="loss-line"><span>其他基金持仓盈亏</span><span class="num"><strong>—</strong><small>—</small></span></div><div class="loss-track"><div class="loss-fill fill-基金"></div></div></div><div class="loss-item"><div class="loss-line"><span>证券账户净差额</span><span class="num"><strong>—</strong><small>—</small></span></div><div class="loss-track"><div class="loss-fill fill-股票"></div></div></div><div class="loss-item"><div class="loss-line"><span>存款与理财盈亏</span><span class="num"><strong>—</strong><small>—</small></span></div><div class="loss-track"><div class="loss-fill" style="background:#aa8877"></div></div></div><p class="callout"></p></div>
     </div>
   </details>
 </section>
 
-<section class="section" id="accounts"><details class="account-disclosure"><summary class="header-row"><div><h2 class="section-title">账户级核对</h2></div></summary><p class="section-subtitle">三个独立账户：证券账户、基金账户、积存金账户。证券现金已包含在证券账户内。</p><div class="card account-summary"><div class="table-wrap"><table class="table"><thead><tr><th>账户</th><th class="num">投入 / 估算成本</th><th class="num">当前市值</th><th class="num">账户盈亏</th><th class="num">收益率</th></tr></thead><tbody><tr><td><strong>证券账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td><strong>基金账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td><strong>积存金账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr></tbody><tfoot><tr><td><strong>合计</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr></tfoot></table></div></div><p class="callout"></p><details class="v2-panel"><summary>成交记录与证券现金流水</summary><ul id="stockCashLedger" class="v2-notes"></ul></details></details></section>
+<section class="section" id="accounts"><details class="account-disclosure"><summary class="header-row"><div><h2 class="section-title">账户级核对</h2></div></summary><p class="section-subtitle">证券账户、基金账户、积存金与存款理财分别核对。证券现金已包含在证券账户内。</p><div class="card account-summary"><div class="table-wrap"><table class="table"><thead><tr><th>账户</th><th class="num">投入 / 估算成本</th><th class="num">当前市值</th><th class="num">账户盈亏</th><th class="num">收益率</th></tr></thead><tbody><tr><td><strong>证券账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td><strong>基金账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td><strong>积存金账户</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td><strong>存款与理财</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr></tbody><tfoot><tr><td><strong>合计</strong><span class="cell-note"></span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr></tfoot></table></div></div><p class="callout"></p><details class="v2-panel"><summary>成交记录与证券现金流水</summary><ul id="stockCashLedger" class="v2-notes"></ul></details></details></section>
 <section class="section" aria-labelledby="dailyTrendTitle">
   <div class="card card-pad">
     <h2 id="dailyTrendTitle" class="section-title">每日持仓盈亏曲线</h2>
@@ -1601,7 +1646,7 @@ if (ledgerEnglish) {
 </section>
 <section id="details" class="section"><div class="header-row"><div><h2 class="section-title">持仓明细</h2><p class="section-subtitle"><span id="holdingModeHint">录入持仓后，可按日期查看历史快照。</span></p></div></div>
 <div class="holdings-toolbar">
-  <div class="holdings-toolbar-row"><div class="filters"><button class="filter-btn active" data-filter="all">全部</button><button class="filter-btn" data-filter="stocks">股票</button><button class="filter-btn" data-filter="gold">黄金</button><button class="filter-btn" data-filter="funds">其他基金</button><button class="filter-btn" data-filter="cash">现金</button></div><input id="searchAsset" class="search" placeholder="搜索资产或账户名称" aria-label="搜索资产或账户名称"></div>
+  <div class="holdings-toolbar-row"><div class="filters"><button class="filter-btn active" data-filter="all">全部</button><button class="filter-btn" data-filter="stocks">股票</button><button class="filter-btn" data-filter="gold">黄金</button><button class="filter-btn" data-filter="funds">其他基金</button><button class="filter-btn" data-filter="cash">现金</button><button class="filter-btn" data-filter="bank">存款与理财</button></div><input id="searchAsset" class="search" placeholder="搜索资产或账户名称" aria-label="搜索资产或账户名称"></div>
   <div class="holdings-toolbar-row">
     <div class="controls"><label id="holdingModeControl" class="holdings-date" hidden>数据视图 <span class="holding-view-select"><select id="holdingMode"><option value="live">动态持仓</option><option value="snapshot">原始快照</option></select></span></label><label class="holdings-date">数据日期 <input id="holdingDate" type="date"><button id="clearHoldingDate" class="filter-btn" type="button">清除日期</button></label></div>
   </div>
@@ -1636,15 +1681,22 @@ if (ledgerEnglish) {
  <form id="onlineHoldingForm" class="v2-fields" autocomplete="off">
   <h3 id="onlineHoldingTitle">新增持仓</h3>
   <label>资产名称<input name="name" maxlength="80" required></label>
-  <label>类别<select name="group"><option value="stocks">股票</option><option value="other_fund">其他基金</option><option value="gold_etf">黄金联接基金</option><option value="gold_acc">积存金</option></select></label>
+  <label>类别<select name="group"><option value="stocks">股票</option><option value="other_fund">其他基金</option><option value="gold_etf">黄金联接基金</option><option value="gold_acc">积存金</option><option value="demand_deposit">活期存款</option><option value="term_deposit">定期存款</option><option value="bank_wealth">银行理财</option></select></label>
   <label>行情代码<input name="code" maxlength="12" placeholder="输入六位代码，如 002050"></label>
   <label hidden>积存金报价来源<select name="goldSource" disabled><option value="">手动更新</option><option value="cmb">招商银行</option></select></label>
   <label hidden>录入方式<select name="valuationMode" disabled><option value="amount">按成本和盈亏</option><option value="units">按数量和单价</option></select></label>
   <label><span id="holdingQuantityLabel">持有数量</span><input name="qty" type="number" min="0" step="any" required></label>
   <label><span id="holdingPriceLabel">参考价 / 单位净值</span><input name="price" type="number" min="0" step="any" required></label>
-  <label>持仓总成本<input name="basis" type="number" step="0.01" required></label>
+  <label><span id="holdingBasisLabel">持仓总成本</span><input name="basis" type="number" step="0.01" required></label>
   <label hidden>每股持仓成本（元）<input name="unitBasis" type="number" step="any" placeholder="不知道总成本时填写" disabled></label>
   <label hidden>持有盈亏（元）<input name="enteredPnl" type="number" step="0.01" placeholder="亏损填负数，例如 -500" required disabled></label>
+  <label hidden>银行显示金额（元）<input name="bankBalance" type="number" min="0" step="0.01" required disabled></label>
+  <label hidden>已入账且仍在持有的利息（元，可选）<input name="creditedInterest" type="number" min="0" step="0.01" disabled></label>
+  <label hidden>年利率（%）<input name="annualRate" type="number" min="0" step="any" required disabled></label>
+  <label hidden>起息日期<input name="startDate" type="date" required disabled></label>
+  <label hidden><span id="holdingMaturityLabel">到期日期</span><input name="maturityDate" type="date" disabled></label>
+  <label hidden>赎回规则（可选）<input name="redemptionRule" maxlength="160" disabled></label>
+  <p id="termValuationHint" class="muted" hidden>预计利息按本金 × 年利率 × 实际天数 ÷ 365 估算。只将已入账且仍在持有的金额计入市值。</p>
   <p id="amountValuationHint" class="muted" hidden>当前市值按总成本加持有盈亏计算。</p>
   <button type="submit" class="btn dark">保存持仓</button><button id="cancelOnlineHolding" type="button" class="btn">取消</button><button id="deleteOnlineHolding" type="button" class="btn" hidden>删除持仓</button>
   <p id="onlineHoldingStatus" role="status"></p>
@@ -1685,7 +1737,7 @@ if (ledgerEnglish) {
   </details>
 </section>
 <section class="section" id="weekly-risk"><h2 class="section-title">周风险分析</h2>
-<p class="section-subtitle">按当前持仓估值重算</p><div class="grid metrics"><article class="card metric"><div class="mini-label">直接黄金占比</div><div id="weeklyGold" class="mini-number">—</div><div class="hint">积存金及黄金联接基金</div></article><article class="card metric"><div class="mini-label">直接黄金与前两大股票占比</div><div id="weeklyConcentration" class="mini-number">—</div><div class="hint">按股票市值选择前两大持仓</div></article><article class="card metric"><div class="mini-label">账户可用现金</div><div id="weeklyCash" class="mini-number">—</div><div class="hint">证券账户现金</div></article></div>
+<p class="section-subtitle">按当前持仓估值重算</p><div class="grid metrics"><article class="card metric"><div class="mini-label">直接黄金占比</div><div id="weeklyGold" class="mini-number">—</div><div class="hint">积存金及黄金联接基金</div></article><article class="card metric"><div class="mini-label">直接黄金与前两大股票占比</div><div id="weeklyConcentration" class="mini-number">—</div><div class="hint">按股票市值选择前两大持仓</div></article><article class="card metric"><div class="mini-label">账户可用资金</div><div id="weeklyCash" class="mini-number">—</div><div class="hint">证券现金与活期存款</div></article></div>
 <div class="card card-pad v2-panel"><h3 class="chart-title">压力测试</h3><p class="chart-subtitle">假设其他资产价格不变</p>
 <div class="table-wrap"><table class="table"><thead><tr><th>假设情景</th><th>账户变动</th><th>占总资产</th></tr></thead><tbody id="weeklyStress"><tr><td>直接黄金跌 10%</td><td class="num">—</td><td class="num">—</td></tr><tr><td>前两大股票各跌 20%</td><td class="num">—</td><td class="num">—</td></tr><tr><td>上述情景同时发生</td><td class="num">—</td><td class="num">—</td></tr></tbody></table></div>
 <p class="muted">黄金超过总资产 25% 的金额：<span id="weeklyGoldAdjustment">—</span></p></div></section>
@@ -1701,7 +1753,7 @@ if (ledgerEnglish) {
   <div class="header-row">
     <div><h2 class="section-title">持仓记录</h2><p class="section-subtitle">展开资产即可添加或查看记录。</p></div>
     <div class="controls v2-tools">
-      <label>资产分类 <span class="holding-view-select review-category-select"><select id="reviewFilter"><option value="all">全部</option><option value="stocks">股票</option><option value="funds">非黄金基金</option><option value="gold">黄金</option><option value="cash">现金</option></select></span></label>
+      <label>资产分类 <span class="holding-view-select review-category-select"><select id="reviewFilter"><option value="all">全部</option><option value="stocks">股票</option><option value="funds">非黄金基金</option><option value="gold">黄金</option><option value="cash">现金</option><option value="bank">存款与理财</option></select></span></label>
 
     </div>
   </div>
@@ -1711,6 +1763,7 @@ if (ledgerEnglish) {
 <section class="section" id="method"><h2 class="section-title">计算口径与数据说明</h2><div class="rule-grid">
 <div class="rule"><h4>总资产与账户投入</h4><p>总资产包含证券可用现金。证券账户可单独录入累计投入；留空时以股票账面成本和现金估算。</p></div>
 <div class="rule"><h4>今日收益</h4><p>按已发布行情与前值估算，表格逐项标注日期。今日股票行情可用时先显示股票，其他资产今日行情齐全后更新合计。</p></div>
+<div class="rule"><h4>存款与理财</h4><p>证券现金和活期存款计入可用资金。定期与理财按银行实际金额计入总资产，到期后请核对实际入账。</p></div>
 <div class="rule"><h4>历史快照</h4><p>每个日期保留最后保存的快照。首次保存的日期作为原始快照；转入、转出或成交会影响数据之间的可比性。</p></div>
 <div class="rule"><h4>本地记录</h4><p>账本只写入当前浏览器。换设备前可导出 JSON，行情服务只接收证券代码。</p></div>
 </div></section>
@@ -1721,10 +1774,14 @@ if (ledgerEnglish) {
 ledgerLocalize(document.querySelector('main.page'));
 const entries=[];
 let onlineBaseline=null;
-const onlineGroupLabels={stocks:ledgerT('股票'),other_fund:ledgerT('其他基金'),gold_etf:ledgerT('黄金联接基金'),gold_acc:ledgerT('积存金'),cash:ledgerT('现金')};
+const bankProductLabels={
+  demand_deposit:'活期存款',term_deposit:'定期存款',bank_wealth:'银行理财'
+};
+const isBankProduct=group=>Object.hasOwn(bankProductLabels,group);
+const onlineGroupLabels={...Object.fromEntries(Object.entries(bankProductLabels).map(([group,label])=>[group,ledgerT(label)])),stocks:ledgerT('股票'),other_fund:ledgerT('其他基金'),gold_etf:ledgerT('黄金联接基金'),gold_acc:ledgerT('积存金'),cash:ledgerT('现金')};
 function onlineRow(asset) {
   const row=document.createElement('tr');
-  row.dataset.group=['gold_acc','gold_etf'].includes(asset.group)?'gold':asset.group==='other_fund'?'funds':asset.group;
+  row.dataset.group=isBankProduct(asset.group)?'bank':['gold_acc','gold_etf'].includes(asset.group)?'gold':asset.group==='other_fund'?'funds':asset.group;
   row.dataset.term=[asset.name,asset.acct,ledgerT(asset.acct),asset.group==='cash'?ledgerT(asset.name):'',asset.code,onlineGroupLabels[asset.group]].join(' ').toLowerCase();
   const label=document.createElement('div');
   label.className='assetname';
@@ -1823,6 +1880,18 @@ function onlineRow(asset) {
    finishManaging();
  };
  cancelPositions.onclick=()=>{ if (endEdit()) finishManaging(); };
+ const language=document.getElementById('ledgerLanguage');
+ language.textContent=ledgerEnglish?'中文':'EN';
+ language.setAttribute('aria-label',ledgerEnglish?'切换为中文':'Switch to English');
+ language.onclick=()=>{
+   if (!endEdit()) return;
+   const next=ledgerEnglish?'zh':'en';
+   try { localStorage.setItem(portfolioLanguageKey,next); } catch {}
+   const url=new URL(location.href);
+   url.searchParams.set('app','1');
+   url.searchParams.set('lang',next);
+   location.replace(url.href);
+ };
  let managing=false;
  manage.onclick=()=>{
    managing=true;
@@ -1893,7 +1962,7 @@ function onlineRow(asset) {
          cell.append(stamp);
        }
        if (value) cell.classList.add(value>0?'pos':'neg');
-       cell.title = liveAsset
+       cell.title = liveAsset && isBankProduct(liveAsset.group) ? ledgerT('存款与理财按已录入金额计算。') : liveAsset
          ? (index===0 && liveAsset.dailyRate!=null && liveAsset.qty==null ? ledgerT('填写持仓份额后可计算收益金额')
            : liveAsset.dailyRate!=null ? ledgerT('行情日期 ')+liveAsset.quoteDate+ledgerT(' · 较上一交易日')
            : ledgerT('今日收益需要当日行情与上一交易日价格。'))
@@ -1994,7 +2063,7 @@ function onlineRow(asset) {
        source.append(note);
      }
      row.dataset.date=asset.date;
-     date.textContent=asset.quoteDate || (asset.fallback ? ledgerT('无行情日期') : asset.date||ledgerT('待更新'));
+     date.textContent=asset.quoteDate || (asset.fallback && !isBankProduct(asset.group) ? ledgerT('无行情日期') : asset.date||ledgerT('待更新'));
      const actions=row.insertCell();
      actions.className='position-controls';
      const button=(label,run)=>{
@@ -2177,7 +2246,7 @@ function onlineRow(asset) {
   const byId = id => document.getElementById(id);
   const storageKey = 'investment-panorama-online-history-v2';
   const groups = {stocks:'stocks', gold_etf:'gold', gold_acc:'gold', other_fund:'funds', cash:'cash'};
-  const labels = {stocks:ledgerT('股票'), gold:ledgerT('直接黄金'), funds:ledgerT('非黄金基金'), cash:ledgerT('现金')};
+  const labels = {stocks:ledgerT('股票'), gold:ledgerT('直接黄金'), funds:ledgerT('非黄金基金'), cash:ledgerT('现金'), bank:ledgerT('存款与理财')};
   const dimensions = {
     quality:'企业质量 · 商业模式、竞争优势、盈利能力',
     finance:'财务健康度 · 营收、净利润、现金流、债务',
@@ -2189,7 +2258,7 @@ function onlineRow(asset) {
   const decisions = ['待观察','继续持有','考虑减仓','考虑退出'];
   const types = ['定期评估','周度市场观察','季度基本面更新','实际加仓','实际减仓','实际退出'];
   const triggers = ['无','基本面恶化','风险严重集中','长期跑输基准','经理或策略变化','黄金周期或配置变化','其他'];
-  const classify = entry => ({...entry, category:groups[entry.group], id:entry.acct + '/' + entry.name});
+  const classify = entry => ({...entry, category:isBankProduct(entry.group)?'bank':groups[entry.group], id:entry.acct + '/' + entry.name});
   let assets = entries.map(classify);
   const money = new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'});
   const pct = value => value.toFixed(2) + '%';
@@ -2299,7 +2368,7 @@ function onlineRow(asset) {
     list.append(element('li', text, warning ? 'v2-warning' : ''));
   }
   function concentration() {
-    return assets.filter(asset => asset.category !== 'cash' && weight(asset.value) >= state.limits.single);
+    return assets.filter(asset => asset.category !== 'cash' && asset.group!=='demand_deposit' && weight(asset.value) >= state.limits.single);
   }
   function renderRisk() {
     const metrics = byId('riskMetrics');
@@ -2337,7 +2406,7 @@ function onlineRow(asset) {
     listItem(notes, ledgerT('直接黄金 ') + pct(gold) + ledgerT('（积存金及黄金 ETF 联接基金）。') +
       (gold >= state.limits.gold ? ledgerT(' 已达到黄金集中度提醒阈值。') : ''), gold >= state.limits.gold);
     listItem(notes, ledgerT('行业与主题可能重叠，可结合基金底层持仓复核。'));
-    const cash = weight(sum(byCategory('cash'),'value'));
+    const cash = weight(sum(byCategory('cash'),'value')+sum(assets.filter(asset=>asset.group==='demand_deposit'),'value'));
     listItem(notes, ledgerT('现金占 ') + pct(cash) + (cash < state.limits.cash ? ledgerT('，低于所设现金比例阈值。') : ledgerT('，达到所设现金比例阈值。')), cash < state.limits.cash);
   }
   const ordered = records => [...records].sort((a,b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
@@ -2731,8 +2800,8 @@ function onlineRow(asset) {
     cell.classList.toggle('neg',value !== null && value < 0);
     cell.classList.toggle('pos',value !== null && value > 0);
   }
-  const groupNames = ['stocks','gold_acc','gold_etf','other_fund','cash'];
-  const colors = ['#354cb6','#c5a46f','#e0bd87','#7a82a1','#78baa0'];
+  const groupNames = ['stocks','gold_acc','gold_etf','other_fund','cash','bank'];
+  const colors = ['#354cb6','#c5a46f','#e0bd87','#7a82a1','#78baa0','#aa8877'];
   let originalSnapshot = onlineBaseline;
   let lastDetail = null;
   const sum = (items,field) => items.some(item => item[field] === null)
@@ -2747,13 +2816,15 @@ function onlineRow(asset) {
     const total = sum(assets,'value');
     const share = value => total > 0 ? value/total*100 : 0;
     const group = code => assets.filter(asset=>asset.group===code);
-    const values = groupNames.map(code=>sum(group(code),'value'));
-    const [stocks,goldAccount,goldFunds,otherFunds,cash] = values;
+    const bankProducts=assets.filter(asset=>isBankProduct(asset.group));
+    const values = groupNames.map(code=>sum(code==='bank'?bankProducts:group(code),'value'));
+    const [stocks,goldAccount,goldFunds,otherFunds,cash,bankValue] = values;
+    const demandValue=sum(group('demand_deposit'),'value');
     const goldTotal = goldAccount+goldFunds;
     const twoStocks = sum(group('stocks').sort((a,b)=>b.value-a.value).slice(0,2),'value');
     document.getElementById('weeklyGold').textContent=pct(share(goldTotal));
     document.getElementById('weeklyConcentration').textContent=pct(share(goldTotal+twoStocks));
-    document.getElementById('weeklyCash').textContent=money(cash);
+    document.getElementById('weeklyCash').textContent=money(cash+demandValue);
     document.getElementById('weeklyGoldAdjustment').textContent=money(Math.max(0,goldTotal-total*.25));
     const weeklyRows=document.querySelectorAll('#weeklyStress tr');
     [goldTotal*.1,twoStocks*.2,goldTotal*.1+twoStocks*.2].forEach((loss,index)=>{
@@ -2764,7 +2835,8 @@ function onlineRow(asset) {
     const stockAccount = account(stocks+cash,detail.securitiesCapital ?? sum(group('stocks'),'basis')+cash);
     const fundAccount = account(goldFunds+otherFunds,sum(funds,'basis'));
     const bankAccount = account(goldAccount,sum(group('gold_acc'),'basis'));
-    const combined = account(total,sum([stockAccount,fundAccount,bankAccount],'capital'));
+    const bankingProductsAccount = account(bankValue,sum(bankProducts,'basis'));
+    const combined = account(total,sum([stockAccount,fundAccount,bankAccount,bankingProductsAccount],'capital'));
 
     overview.querySelector('.big-num').textContent=money(total);
     document.getElementById('portfolioPricingNote').textContent =
@@ -2772,6 +2844,7 @@ function onlineRow(asset) {
         : ledgerT('本地录入估值 · 含现金');
     document.getElementById('overviewMarketValue').textContent=money(total-cash);
     document.getElementById('overviewCash').textContent=money(cash);
+    document.getElementById('overviewDemand').textContent=money(demandValue);
     document.getElementById('overviewCapital').textContent=money(combined.capital);
     setFinancial(document.getElementById('overviewAccountDifference'),combined.pnl);
     setFinancial(document.getElementById('overviewAccountReturn'),combined.rate,pct);
@@ -2779,7 +2852,7 @@ function onlineRow(asset) {
     const signedPercent = value => value===null ? ledgerT('待更新') : (value>0?'+':'')+pct(value);
     setFinancial(document.getElementById('overviewBaselineChange'),
       combined.rate===null || baselineRate===null ? null : combined.rate-baselineRate,value=>value===null?ledgerT('待更新'):(value>0?'+':'')+value.toFixed(2)+'%');
-    const holdings = assets.filter(asset=>asset.group!=='cash' && asset.qty!==0);
+    const holdings = assets.filter(asset=>asset.group!=='cash' && !isBankProduct(asset.group) && asset.qty!==0);
     const heldStocks = holdings.filter(asset=>asset.group==='stocks');
     const hasTodayReturn = asset => asset.quoteDate===detail.marketDate && Number.isFinite(asset.dailyChange);
     const allReady = holdings.length>0 && holdings.every(hasTodayReturn);
@@ -2789,13 +2862,16 @@ function onlineRow(asset) {
     setFinancial(document.getElementById('overviewTodayPnl'),todayChange,value=>value===null?ledgerT('待更新'):money(value));
     setFinancial(document.getElementById('overviewTodayRate'),todayChange===null?null:todayChange/previousValue*100,signedPercent);
     const missingQuantity = holdings.some(asset=>asset.qty==null);
-    document.getElementById('overviewTodayPnlNote').textContent = allReady
-      ? ledgerT('股票、基金及黄金按当日报价估算，现金不计入。')
+    document.getElementById('overviewTodayPnlNote').textContent = !holdings.length && bankProducts.length
+      ? ledgerT('存款与理财按已录入金额计算。')
+      : allReady ? ledgerT('证券与黄金按当日报价估算，现金和存款理财不计入。')
       : (priced.length ? ledgerT('暂按股票估算（')+priced.length+'/'+heldStocks.length+ledgerT(' 项）。') : ledgerT('等待当日可比股票行情。')) +
         (missingQuantity ? ledgerT('补齐持仓份额或克数、且当日行情齐全后更新合计。') : ledgerT('当日行情齐全后刷新更新合计。'));
 
     const metrics=overview.querySelectorAll('.metrics .metric');
     [stocks,goldTotal,otherFunds].forEach((value,i)=>metrics[i].querySelector('.mini-number').textContent=money(value));
+    document.getElementById('overviewBankValue').textContent=money(bankValue);
+    setFinancial(document.getElementById('overviewBankPnl'),bankingProductsAccount.pnl);
     const stockPnl=sum(group('stocks'),'pnl');
     const otherPnl=sum(group('other_fund'),'pnl');
     const goldAssets=[...group('gold_acc'),...group('gold_etf')];
@@ -2825,7 +2901,7 @@ function onlineRow(asset) {
 
     breakdown.querySelector('.chart-title').textContent=ledgerT('盈亏与账户差额');
     breakdown.querySelector('.chart-subtitle').textContent=ledgerT('条形长度按已知金额的绝对值占比绘制');
-    const differences=[sum([...group('gold_acc'),...group('gold_etf')],'pnl'),otherPnl,stockAccount.pnl];
+    const differences=[sum([...group('gold_acc'),...group('gold_etf')],'pnl'),otherPnl,stockAccount.pnl,bankingProductsAccount.pnl];
     const scale=differences.reduce((total,value)=>total+Math.abs(value??0),0);
     breakdown.querySelectorAll('.loss-item').forEach((row,i)=>{
       const value=differences[i];
@@ -2837,7 +2913,7 @@ function onlineRow(asset) {
     breakdown.querySelector('.callout').textContent=ledgerT('证券账户差额 = 股票市值 + 可用现金 − 估算投入。');
 
     const rows=accounts.querySelectorAll('tbody tr, tfoot tr');
-    [stockAccount,fundAccount,bankAccount,combined].forEach(({capital,value,pnl,rate},i)=>{
+    [stockAccount,fundAccount,bankAccount,bankingProductsAccount,combined].forEach(({capital,value,pnl,rate},i)=>{
       const cells=rows[i].cells;
       cells[1].textContent=money(capital);
       cells[2].textContent=money(value);
@@ -2846,6 +2922,7 @@ function onlineRow(asset) {
     });
     rows[0].querySelector('.cell-note').textContent=ledgerT('含股票 ')+money(stocks)+ledgerT(' 与现金 ')+money(cash);
     rows[2].querySelector('.cell-note').textContent=ledgerT('积存金按参考价估值');
+    rows[3].querySelector('.cell-note').textContent=ledgerT('按银行录入金额估值');
     accounts.querySelector('.callout').textContent=ledgerT('证券账户盈亏以累计投入或持仓成本与现金估算。');
   }
   document.addEventListener('portfolio-market-update',event=>update(event.detail));
@@ -2927,18 +3004,18 @@ function onlineRow(asset) {
   const round=value=>Math.round(value*100)/100;
   const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
   const dateOk=value=>typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
-  const accountName=group=>group==='stocks'?'证券账户':group==='gold_acc'?'积存金账户':'基金账户';
+  const accountName=group=>isBankProduct(group)?'存款与理财':group==='stocks'?'证券账户':group==='gold_acc'?'积存金账户':'基金账户';
   const codePattern=group=>group==='stocks'?/^(sh|sz)\d{6}$/:group==='gold_acc'?/^Au99\.99$/:/^\d{6}$/;
   function normalizeHoldingCode(group, value) {
     const code=value.trim().toLowerCase();
-    if (group==='gold_acc') return '';
+    if (group==='gold_acc' || isBankProduct(group)) return '';
     if (group!=='stocks' || !/^\d{6}$/.test(code)) return code;
     if (/^(60|68)/.test(code)) return 'sh'+code;
     if (/^(00|30)/.test(code)) return 'sz'+code;
     return code;
   }
   const isFund=group=>group==='other_fund' || group==='gold_etf';
-  const supportsAmount=group=>isFund(group) || group==='gold_acc';
+  const supportsAmount=group=>isFund(group) || group==='gold_acc' || isBankProduct(group);
   const isCmbGold=asset=>asset.group==='gold_acc' &&
     (asset.goldSource==='cmb' || (asset.goldSource===undefined && /招商银行|招行/.test(asset.name)));
   const quoteKey=asset=>isCmbGold(asset)?'cmbGold':asset.code;
@@ -2948,6 +3025,32 @@ function onlineRow(asset) {
     const url=new URL(value);
     if (url.protocol!=='https:' || url.username || url.password || url.search || url.hash) throw Error(ledgerT('行情服务地址须使用 HTTPS，且不能含凭据或参数。'));
     return url.href.replace(/\/+$/,'');
+  }
+  function validBankDate(value) {
+    if (!dateOk(value)) return false;
+    const date=new Date(value+'T00:00:00Z');
+    return Number.isFinite(date.valueOf()) && date.toISOString().slice(0,10)===value;
+  }
+  function estimateTermInterest(basis, annualRate, startDate, maturityDate) {
+    if (!Number.isFinite(annualRate) || annualRate<0 || !validBankDate(startDate) ||
+        !validBankDate(maturityDate) || maturityDate<=startDate) return null;
+    const days=(Date.parse(maturityDate)-Date.parse(startDate))/86400000;
+    const interest=round(basis*(annualRate/100)*(days/365));
+    return Number.isFinite(interest)?interest:null;
+  }
+  function bankProductDetails(asset, asOf) {
+    if (asset.group==='demand_deposit') return ledgerT('可随时支取');
+    const details=[];
+    if (asset.maturityDate) {
+      details.push(ledgerT('到期日期 · ')+asset.maturityDate);
+      if (asset.maturityDate<=asOf) details.push(ledgerT('已到期 · 请核对银行入账'));
+    }
+    if (asset.group==='term_deposit') {
+      const interest=estimateTermInterest(asset.basis,asset.annualRate,asset.startDate,asset.maturityDate);
+      if (interest!==null) details.push(ledgerT('预计到期利息 · ')+currency.format(interest));
+    }
+    if (asset.redemptionRule) details.push(asset.redemptionRule);
+    return details.join(' · ');
   }
   function validatePortfolio(value) {
     const {holdings,cash,cashDate,trades,capital}=value ?? {};
@@ -2959,18 +3062,29 @@ function onlineRow(asset) {
     const clean=holdings.map(item=>{
       const {name,group,code,qty,price,basis,date,manualValue,goldSource}=item;
       const amountOnly=manualValue!=null;
+      const bank=isBankProduct(group);
+      const maturityDate=item.maturityDate ?? '';
+      const redemptionRule=item.redemptionRule ?? '';
+      const term=group==='term_deposit';
+      const validBank=!bank || (amountOnly && code==='' &&
+        (term ? manualValue>=basis && estimateTermInterest(basis,item.annualRate,item.startDate,maturityDate)!==null :
+          group==='demand_deposit' ? manualValue>=basis :
+            (!maturityDate || validBankDate(maturityDate)) && typeof redemptionRule==='string' && redemptionRule.length<=160));
       const validValuation=amountOnly
         ? supportsAmount(group) && qty===null && price===null && Number.isFinite(manualValue) && manualValue>=0 && Number.isFinite(basis) && basis>=0
         : [qty,price,basis].every(Number.isFinite) && qty>=0 && price>=0 &&
           Number.isFinite(qty*price) && (group!=='stocks' || Number.isInteger(qty));
       if (typeof name!=='string' || !name.trim() || name.length>80 || names.has(name) ||
-          name==='证券账户可用现金' || !['stocks','other_fund','gold_etf','gold_acc'].includes(group) ||
+          name==='证券账户可用现金' || (!bank && !['stocks','other_fund','gold_etf','gold_acc'].includes(group)) ||
           typeof code!=='string' || (code && !codePattern(group).test(code)) ||
-          !validValuation) throw Error(ledgerT('持仓格式无效或名称重复。'));
+          !validValuation || !validBank) throw Error(ledgerT('持仓格式无效或名称重复。'));
       names.add(name);
       const quote=item.quote;
-      const valid=quote && dateOk(quote.date) && Number.isFinite(quote.price) && quote.price>0;
-      return {name,group,code,qty,price,basis,...(amountOnly?{manualValue}:{}),...(group==='gold_acc' && (goldSource==='cmb' || goldSource==='')?{goldSource}:{}),date:dateOk(date)?date:'',
+      const valid=!bank && quote && dateOk(quote.date) && Number.isFinite(quote.price) && quote.price>0;
+      return {name,group,code,qty,price,basis,...(amountOnly?{manualValue}:{}),
+        ...(term?{annualRate:item.annualRate,startDate:item.startDate,maturityDate}:{}),
+        ...(group==='bank_wealth'?{maturityDate,redemptionRule}:{}),
+        ...(group==='gold_acc' && (goldSource==='cmb' || goldSource==='')?{goldSource}:{}),date:dateOk(date)?date:'',
         quote:valid?{date:quote.date,price:quote.price,previousClose:Number.isFinite(quote.previousClose)&&quote.previousClose>0?quote.previousClose:null,
           time:typeof quote.time==='string' && /^\d{2}:\d{2}:\d{2}$/.test(quote.time)?quote.time:'',source:typeof quote.source==='string'?quote.source.slice(0,80):'行情服务',cached:quote.cached===true}:null};
     });
@@ -3058,7 +3172,7 @@ function onlineRow(asset) {
       return {...asset,acct:accountName(asset.group),unit,price,value,pnl,dailyChange,dailyRate,previousClose,
         quoteDate:quote?.date,date:quote?.date ?? asset.date,fallback:!quote || asset.manualValue!=null,
         rate:asset.basis>0?pnl/asset.basis*100:null,cost:asset.qty>0?asset.basis/asset.qty:null,
-        source:quote ? [quote.source,quote.time,quote.cached?'缓存':''].filter(Boolean).join(' · ') : asset.manualValue!=null?'按录入金额估值':'手动录入',remark:asset.manualValue!=null && quote ? ledgerT(asset.group==='gold_acc'?'已取得银行报价。补录克重后可按报价更新市值。':'已显示单位净值。补录份额后可用净值更新持仓市值。') : ''};
+        source:quote ? [quote.source,quote.time,quote.cached?'缓存':''].filter(Boolean).join(' · ') : asset.manualValue!=null?'按录入金额估值':'手动录入',remark:isBankProduct(asset.group)?bankProductDetails(asset,marketDate):asset.manualValue!=null && quote ? ledgerT(asset.group==='gold_acc'?'已取得银行报价。补录克重后可按报价更新市值。':'已显示单位净值。补录份额后可用净值更新持仓市值。') : ''};
     });
     const fullEntries=[...live,cashEntry()];
     entries.splice(0,entries.length,...fullEntries);
@@ -3218,7 +3332,7 @@ function onlineRow(asset) {
     const code=normalizeHoldingCode(group,fields.code.value);
     const bank=group==='gold_acc' && fields.goldSource.value==='cmb';
     fields.name.readOnly=false;
-    if (!bank && (group==='gold_acc' || !codePattern(group).test(code))) return;
+    if (!bank && (group==='gold_acc' || isBankProduct(group) || !codePattern(group).test(code))) return;
     const feedback=byId('onlineHoldingStatus');
     const startingPrice=fields.price.value;
     feedback.textContent=ledgerT('正在核对证券代码…');
@@ -3257,18 +3371,34 @@ function onlineRow(asset) {
     const group=fields.group.value;
     const gold=group==='gold_acc';
     const stock=group==='stocks';
-    fields.basis.required=!stock;
+    const bank=isBankProduct(group);
+    const demand=group==='demand_deposit';
+    const term=group==='term_deposit';
+    const wealth=group==='bank_wealth';
+    const show=(field,visible)=>{ field.disabled=field.parentElement.hidden=!visible; };
+    fields.basis.required=!stock && !demand;
+    show(fields.basis,!demand);
+    byId('holdingBasisLabel').textContent=ledgerT(term?'银行本金（元）':wealth?'买入或申购成本（元）':'持仓总成本');
+    show(fields.bankBalance,demand || wealth);
+    show(fields.creditedInterest,demand || term);
+    show(fields.annualRate,term);
+    show(fields.startDate,term);
+    show(fields.maturityDate,term || wealth);
+    fields.maturityDate.required=term;
+    byId('holdingMaturityLabel').textContent=ledgerT(term?'到期日期':'到期日期（可选）');
+    show(fields.redemptionRule,wealth);
+    byId('termValuationHint').hidden=!term;
     fields.unitBasis.disabled=fields.unitBasis.parentElement.hidden=!stock;
     const canUseAmount=supportsAmount(group);
-    const amountOnly=canUseAmount && fields.valuationMode.value==='amount';
-    fields.valuationMode.disabled=fields.valuationMode.parentElement.hidden=!canUseAmount;
-    fields.code.disabled=fields.code.parentElement.hidden=gold;
+    const amountOnly=!bank && canUseAmount && fields.valuationMode.value==='amount';
+    fields.valuationMode.disabled=fields.valuationMode.parentElement.hidden=!canUseAmount || bank;
+    fields.code.disabled=fields.code.parentElement.hidden=gold || bank;
     fields.goldSource.disabled=fields.goldSource.parentElement.hidden=!gold;
     fields.valuationMode.options[1].textContent=ledgerT(gold?'按克重和每克参考价':'按数量和单价');
     byId('holdingQuantityLabel').textContent=ledgerT(gold?'持有克重（克）':'持有数量');
     byId('holdingPriceLabel').textContent=ledgerT(gold?'每克参考价（元）':stock?'当前股价参考':'参考价 / 单位净值');
     fields.enteredPnl.disabled=fields.enteredPnl.parentElement.hidden=!amountOnly;
-    for (const field of [fields.qty,fields.price]) field.disabled=field.parentElement.hidden=amountOnly;
+    for (const field of [fields.qty,fields.price]) field.disabled=field.parentElement.hidden=amountOnly || bank;
     byId('amountValuationHint').hidden=!amountOnly;
   }
   holdingForm.elements.valuationMode.addEventListener('change',updateHoldingFields);
@@ -3296,7 +3426,11 @@ function onlineRow(asset) {
     const fields=holdingForm.elements;
     fields.valuationMode.value=asset && asset.manualValue==null?'units':'amount';
     fields.goldSource.value=asset && isCmbGold(asset)?'cmb':'';
-    if (asset?.manualValue!=null) fields.enteredPnl.value=round(asset.manualValue-asset.basis);
+    if (asset?.manualValue!=null) {
+      if (asset.group==='demand_deposit' || asset.group==='bank_wealth') fields.bankBalance.value=asset.manualValue;
+      if (asset.group==='demand_deposit' || asset.group==='term_deposit') fields.creditedInterest.value=round(asset.manualValue-asset.basis);
+      if (!isBankProduct(asset.group)) fields.enteredPnl.value=round(asset.manualValue-asset.basis);
+    }
     updateHoldingFields();
     byId('deleteOnlineHolding').hidden=!editing;
     holdingDialog.showModal();
@@ -3330,12 +3464,34 @@ function onlineRow(asset) {
       if (next.code && !codePattern(next.group).test(next.code)) {
         throw Error(next.group==='stocks' ? ledgerT('股票代码需包含交易所前缀，如 sz002709。') : ledgerT('基金代码需为六位数字。'));
       }
-      const amountOnly=supportsAmount(next.group) && fields.valuationMode.value==='amount';
+      const bank=isBankProduct(next.group);
+      const amountOnly=bank || (supportsAmount(next.group) && fields.valuationMode.value==='amount');
       if (next.group==='gold_acc') {
         next.goldSource=fields.goldSource.value;
         if (previous?.group==='gold_acc' && !amountOnly && !next.goldSource) next.code=previous.code;
       }
-      if (amountOnly) {
+      if (bank) {
+        const interest=fields.creditedInterest.value===''?0:fields.creditedInterest.valueAsNumber;
+        const demand=next.group==='demand_deposit';
+        const term=next.group==='term_deposit';
+        const balance=term?round(next.basis+interest):fields.bankBalance.valueAsNumber;
+        next.qty=null;
+        next.price=null;
+        next.manualValue=balance;
+        if (demand) next.basis=round(balance-interest);
+        if (!Number.isFinite(balance) || balance<0 || !Number.isFinite(next.basis) || next.basis<0 ||
+            ((demand || term) && (!Number.isFinite(interest) || interest<0))) {
+          throw Error(ledgerT('请核对银行显示金额、本金和已入账利息。'));
+        }
+        if (!demand) next.maturityDate=fields.maturityDate.value;
+        if (term) {
+          next.annualRate=fields.annualRate.valueAsNumber;
+          next.startDate=fields.startDate.value;
+          if (estimateTermInterest(next.basis,next.annualRate,next.startDate,next.maturityDate)===null) {
+            throw Error(ledgerT('请填写有效的起息日、到期日和年利率，到期日须晚于起息日。'));
+          }
+        } else if (!demand) next.redemptionRule=fields.redemptionRule.value.trim();
+      } else if (amountOnly) {
         const total=round(next.basis+fields.enteredPnl.valueAsNumber);
         if (!Number.isFinite(total) || next.basis<0 || total<0) {
           throw Error(ledgerT('请填写非负总成本及持有盈亏，两者之和不能小于零。'));
@@ -3394,7 +3550,9 @@ function onlineRow(asset) {
       syncHoldings();
       status.textContent=skippedGold
         ? ledgerT('默认行情支持沪深股票、基金和招商银行积存金。其他银行积存金可手动更新。')
-        : ledgerT('请先录入带有效证券代码的持仓。');
+        : book.holdings.some(asset=>isBankProduct(asset.group))
+          ? ledgerT('已按录入金额汇总。存款和银行理财可在持仓明细中更新。')
+          : ledgerT('请先录入带有效证券代码的持仓。');
       return;
     }
     button.disabled=topButton.disabled=true;
@@ -3963,7 +4121,9 @@ function onlineRow(asset) {
         const holdings=book.holdings.map(asset=>({
           name:asset.name,group:asset.group,code:asset.code,qty:asset.qty,basis:asset.basis,
           price:asset.quote?.price ?? asset.price,date:asset.quote?.date ?? asset.date,
-          ...(asset.manualValue!=null?{manualValue:asset.manualValue}:{})
+          ...(asset.manualValue!=null?{manualValue:asset.manualValue}:{}),
+          ...(asset.group==='term_deposit'?{annualRate:asset.annualRate,startDate:asset.startDate,maturityDate:asset.maturityDate}:{}),
+          ...(asset.group==='bank_wealth'?{maturityDate:asset.maturityDate,redemptionRule:asset.redemptionRule}:{})
         }));
         await writeFile(connection.folder,snapshotFile,JSON.stringify({
           version:2,requestId:id,capturedAt:new Date().toISOString(),holdings,cash:book.cash,capital:book.capital
