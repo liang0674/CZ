@@ -164,7 +164,7 @@ nav.tabs{display:flex;gap:5px;border-bottom:1px solid #dfe5ef;margin-bottom:24px
   .holdings-actions { margin: 0; }
   #marketSubtotal { font-size: 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
   #marketStatus, #marketStatusTop { font-size: 12px; }
-  #marketStatusTop:empty { display:none; }
+  #marketStatusTop:empty, #onlineHoldingForm [hidden] { display:none; }
   .holding-table { min-width: 1150px; }
   .holding-table th { padding: 14px 12px; }
   .holding-table td { padding: 19px 12px; }
@@ -1002,12 +1002,30 @@ const ledgerMessages=Object.freeze({
   "分类": "Category",
   "持有数量": "Quantity",
   "参考现价": "Reference price",
+  "录入方式": "Entry method",
+  "按成本和盈亏": "By cost and P/L",
+  "按数量和单价": "By quantity and unit price",
+  "按克重和每克参考价": "By grams and reference price per gram",
+  "持有克重（克）": "Holding weight (g)",
+  "每克参考价（元）": "Reference price per gram (CNY)",
+  "持有盈亏（元）": "Holding P/L (CNY)",
+  "亏损填负数，例如 -500": "Enter a negative number for a loss, e.g. -500",
+  "当前市值按总成本加持有盈亏计算。": "Market value is calculated from cost plus holding P/L.",
+  "请填写非负总成本及持有盈亏，两者之和不能小于零。": "Enter a nonnegative cost and the holding P/L. Their sum must be zero or greater.",
+  "按录入金额估值": "Valued from entered amounts",
   "东方财富股票行情": "Eastmoney stock quotes",
   "腾讯财经股票行情": "Tencent Finance stock quotes",
-  "默认行情支持沪深股票。基金和积存金需配置行情服务，或手动填写参考价。": "Default quotes cover Shanghai and Shenzhen stocks. For funds and gold accumulation, configure a quote service or enter a reference price.",
+  "积存金报价来源": "Bank gold quote source",
+  "手动更新": "Manual updates",
+  "招商银行": "China Merchants Bank",
+  "招商银行积存金客户卖出价": "CMB bank gold customer sell price",
+  "已取得银行报价。补录克重后可按报价更新市值。": "Bank quote available. Enter weight in grams to revalue this holding.",
+  "未接入报价的积存金维持录入估值。": "Bank gold without a quote source retains its entered value.",
+  "默认行情支持沪深股票、基金和招商银行积存金。其他银行积存金可手动更新。": "Default quotes support Shanghai and Shenzhen stocks, funds and CMB bank gold. Update other banks manually.",
+  "腾讯财经基金单位净值": "Tencent Finance published fund NAV",
+  "已显示单位净值。补录份额后可用净值更新持仓市值。": "Published unit NAV is shown. Enter units to update the holding value from NAV.",
+  "暂未取得行情，保留现有价格。": "No quotes were available. Existing prices were kept.",
   "部分代码未更新，保留原报价或录入价格。": "Some symbols could not be updated. Existing quotes or entered prices were kept.",
-  "未更新基金或积存金，可在设置中配置相应行情服务。": " Funds and gold accumulation were not updated. Configure a quote service for those assets.",
-  "暂未取得股票行情，保留现有价格。": "Stock quotes are unavailable. Existing prices were kept.",
   "手动参考价": "Manual price",
   "手动估值": "Manual estimate",
   "无行情日期": "No quote date",
@@ -1022,8 +1040,8 @@ const ledgerMessages=Object.freeze({
   "证券累计投入（元）": "Total brokerage capital (CNY)",
   "留空时使用持仓成本与现金": "Uses cost basis and cash if blank",
   "HTTPS 行情服务地址": "HTTPS quote service URL",
-  "留空时，沪深股票由东方财富提供行情": "Leave blank to use Eastmoney for Shanghai and Shenzhen stocks",
-  "证券累计投入用于账户核对。页面打开且可见时，沪深股票在工作日盘中每 60 秒刷新。留空时使用东方财富股票行情，基金和积存金可通过自定义行情服务更新。查询仅发送证券代码。": "Brokerage capital is used for reconciliation. Shanghai and Shenzhen stocks refresh every 60 seconds during weekday trading hours while the page is visible. Leave the URL blank to use Eastmoney for stocks. A custom quote service can cover funds and gold accumulation. Requests send security codes only.",
+  "留空时使用默认行情": "Leave blank to use default quotes",
+  "证券累计投入用于账户核对。页面打开且可见时，沪深股票在工作日盘中每 60 秒刷新。留空时自动查询沪深股票行情、基金已公布净值和招行积存金客户卖出价。查询仅发送证券代码。": "Brokerage capital is used for reconciliation. Shanghai and Shenzhen stocks refresh every 60 seconds during weekday trading hours while the page is visible. Leave the URL blank to fetch stock quotes, published fund NAVs and the CMB bank gold customer sell price. Requests send security codes only.",
   "资产名称": "Asset name",
   "类别": "Category",
   "黄金联接基金": "Gold ETF feeder fund",
@@ -1601,10 +1619,10 @@ if (ledgerEnglish) {
 <details class="card card-pad v2-panel"><summary>账户与行情设置</summary>
  <form id="onlineConfig" class="v2-fields" autocomplete="off">
   <label>证券累计投入（元）<input name="capital" type="number" min="0" step="0.01" placeholder="留空时使用持仓成本与现金"></label>
-  <label>HTTPS 行情服务地址<input name="endpoint" type="url" maxlength="400" placeholder="留空时，沪深股票由东方财富提供行情"></label>
+  <label>HTTPS 行情服务地址<input name="endpoint" type="url" maxlength="400" placeholder="留空时使用默认行情"></label>
   <button type="submit" class="btn">保存设置</button>
  </form>
- <p class="muted">证券累计投入用于账户核对。页面打开且可见时，沪深股票在工作日盘中每 60 秒刷新。留空时使用东方财富股票行情，基金和积存金可通过自定义行情服务更新。查询仅发送证券代码。</p>
+ <p class="muted">证券累计投入用于账户核对。页面打开且可见时，沪深股票在工作日盘中每 60 秒刷新。留空时自动查询沪深股票行情、基金已公布净值和招行积存金客户卖出价。查询仅发送证券代码。</p>
 </details>
 <dialog id="onlineHoldingDialog" class="card card-pad">
  <form id="onlineHoldingForm" class="v2-fields" autocomplete="off">
@@ -1612,9 +1630,13 @@ if (ledgerEnglish) {
   <label>资产名称<input name="name" maxlength="80" required></label>
   <label>类别<select name="group"><option value="stocks">股票</option><option value="other_fund">其他基金</option><option value="gold_etf">黄金联接基金</option><option value="gold_acc">积存金</option></select></label>
   <label>行情代码<input name="code" maxlength="12" placeholder="输入六位代码，如 002050"></label>
-  <label>持有数量<input name="qty" type="number" min="0" step="any" required></label>
-  <label>参考价 / 单位净值<input name="price" type="number" min="0" step="any" required></label>
+  <label hidden>积存金报价来源<select name="goldSource" disabled><option value="">手动更新</option><option value="cmb">招商银行</option></select></label>
+  <label hidden>录入方式<select name="valuationMode" disabled><option value="amount">按成本和盈亏</option><option value="units">按数量和单价</option></select></label>
+  <label><span id="holdingQuantityLabel">持有数量</span><input name="qty" type="number" min="0" step="any" required></label>
+  <label><span id="holdingPriceLabel">参考价 / 单位净值</span><input name="price" type="number" min="0" step="any" required></label>
   <label>持仓总成本<input name="basis" type="number" step="0.01" required></label>
+  <label hidden>持有盈亏（元）<input name="enteredPnl" type="number" step="0.01" placeholder="亏损填负数，例如 -500" required disabled></label>
+  <p id="amountValuationHint" class="muted" hidden>当前市值按总成本加持有盈亏计算。</p>
   <button type="submit" class="btn dark">保存持仓</button><button id="cancelOnlineHolding" type="button" class="btn">取消</button><button id="deleteOnlineHolding" type="button" class="btn" hidden>删除持仓</button>
   <p id="onlineHoldingStatus" role="status"></p>
  </form>
@@ -1921,7 +1943,7 @@ function onlineRow(asset) {
      number(cost,asset.cost,x=>x.toFixed(4));
      number(value,asset.value,x=>money.format(x));
      if (asset.fallback && asset.group!=='cash') {
-       for (const [cell,label] of [[price,'手动参考价'],[value,'手动估值']]) {
+       for (const [cell,label] of asset.manualValue!=null ? [[value,'手动估值']] : [[price,'手动参考价'],[value,'手动估值']]) {
          const note=document.createElement('small');
          note.className='cell-note';
          note.textContent=ledgerT(label);
@@ -1946,7 +1968,7 @@ function onlineRow(asset) {
        source.append(note);
      }
      row.dataset.date=asset.date;
-     date.textContent=asset.fallback ? ledgerT('无行情日期') : asset.date||ledgerT('待更新');
+     date.textContent=asset.quoteDate || (asset.fallback ? ledgerT('无行情日期') : asset.date||ledgerT('待更新'));
      const actions=row.insertCell();
      actions.className='position-controls';
      const button=(label,run)=>{
@@ -1989,6 +2011,10 @@ function onlineRow(asset) {
          field.focus();
        });
        actions.append(edit);
+       return row;
+     }
+     if (asset.manualValue!=null) {
+       actions.append(button(ledgerT('编辑资料'),()=>event.detail.editHolding(asset)));
        return row;
      }
      const stock = asset.group==='stocks';
@@ -2451,7 +2477,7 @@ function onlineRow(asset) {
     const date = portfolioDate(now);
     const holdings=entries.map(asset=>({
       name:asset.name,category:asset.group,qty:asset.qty,price:asset.price,value:asset.value,
-      cost:asset.basis,pnl:asset.pnl,marketDate:asset.fallback?'':asset.date||'',source:asset.source||'手动录入',
+      cost:asset.basis,pnl:asset.pnl,marketDate:asset.quoteDate || (asset.fallback?'':asset.date||''),source:asset.source||'手动录入',
       code:asset.code,acct:asset.acct,dailyRate:asset.dailyRate,dailyChange:asset.dailyChange
     }));
     const total=holdings.reduce((sum,item)=>sum+item.value,0);
@@ -2878,12 +2904,17 @@ function onlineRow(asset) {
   const codePattern=group=>group==='stocks'?/^(sh|sz)\d{6}$/:group==='gold_acc'?/^Au99\.99$/:/^\d{6}$/;
   function normalizeHoldingCode(group, value) {
     const code=value.trim().toLowerCase();
-    if (group==='gold_acc') return 'Au99.99';
+    if (group==='gold_acc') return '';
     if (group!=='stocks' || !/^\d{6}$/.test(code)) return code;
     if (/^(60|68)/.test(code)) return 'sh'+code;
     if (/^(00|30)/.test(code)) return 'sz'+code;
     return code;
   }
+  const isFund=group=>group==='other_fund' || group==='gold_etf';
+  const supportsAmount=group=>isFund(group) || group==='gold_acc';
+  const isCmbGold=asset=>asset.group==='gold_acc' &&
+    (asset.goldSource==='cmb' || (asset.goldSource===undefined && /招商银行|招行/.test(asset.name)));
+  const quoteKey=asset=>isCmbGold(asset)?'cmbGold':asset.code;
   const defaults=()=>({holdings:[],cash:0,cashDate:'',trades:[],capital:null,endpoint:'',aiReceipts:[]});
   function endpoint(value) {
     if (!value) return '';
@@ -2899,16 +2930,20 @@ function onlineRow(asset) {
     }
     const names=new Set();
     const clean=holdings.map(item=>{
-      const {name,group,code,qty,price,basis,date}=item;
+      const {name,group,code,qty,price,basis,date,manualValue,goldSource}=item;
+      const amountOnly=manualValue!=null;
+      const validValuation=amountOnly
+        ? supportsAmount(group) && qty===null && price===null && Number.isFinite(manualValue) && manualValue>=0 && Number.isFinite(basis) && basis>=0
+        : [qty,price,basis].every(Number.isFinite) && qty>=0 && price>=0 &&
+          Number.isFinite(qty*price) && (group!=='stocks' || Number.isInteger(qty));
       if (typeof name!=='string' || !name.trim() || name.length>80 || names.has(name) ||
           name==='证券账户可用现金' || !['stocks','other_fund','gold_etf','gold_acc'].includes(group) ||
           typeof code!=='string' || (code && !codePattern(group).test(code)) ||
-          ![qty,price,basis].every(Number.isFinite) || qty<0 || price<0 ||
-          !Number.isFinite(qty*price) || (group==='stocks' && !Number.isInteger(qty))) throw Error(ledgerT('持仓格式无效或名称重复。'));
+          !validValuation) throw Error(ledgerT('持仓格式无效或名称重复。'));
       names.add(name);
       const quote=item.quote;
       const valid=quote && dateOk(quote.date) && Number.isFinite(quote.price) && quote.price>0;
-      return {name,group,code,qty,price,basis,date:dateOk(date)?date:'',
+      return {name,group,code,qty,price,basis,...(amountOnly?{manualValue}:{}),...(group==='gold_acc' && (goldSource==='cmb' || goldSource==='')?{goldSource}:{}),date:dateOk(date)?date:'',
         quote:valid?{date:quote.date,price:quote.price,previousClose:Number.isFinite(quote.previousClose)&&quote.previousClose>0?quote.previousClose:null,
           time:typeof quote.time==='string' && /^\d{2}:\d{2}:\d{2}$/.test(quote.time)?quote.time:'',source:typeof quote.source==='string'?quote.source.slice(0,80):'行情服务',cached:quote.cached===true}:null};
     });
@@ -2985,18 +3020,18 @@ function onlineRow(asset) {
     const live=book.holdings.map(asset=>{
       const quote=asset.quote;
       const price=quote?.price ?? asset.price;
-      const value=round(asset.qty*price);
+      const value=asset.manualValue ?? round(asset.qty*price);
       const pnl=round(value-asset.basis);
-      const dailyComparable=quote?.previousClose>0 && (asset.group!=='stocks' || quote.date===marketDate);
+      const dailyComparable=asset.manualValue==null && quote?.previousClose>0 && (asset.group!=='stocks' || quote.date===marketDate);
       const previousClose=dailyComparable?quote.previousClose:null;
       const dailyChange=previousClose!==null?(price-previousClose)*asset.qty:null;
       const dailyRate=previousClose!==null?(price/previousClose-1)*100:null;
       const unit=asset.group==='stocks'?ledgerT('股'):asset.group==='gold_acc'?ledgerT('克'):ledgerT('份');
       editors.set(asset.name,{asset,code:asset.code});
       return {...asset,acct:accountName(asset.group),unit,price,value,pnl,dailyChange,dailyRate,previousClose,
-        quoteDate:quote?.date,date:quote?.date ?? asset.date,fallback:!quote,
+        quoteDate:quote?.date,date:quote?.date ?? asset.date,fallback:!quote || asset.manualValue!=null,
         rate:asset.basis>0?pnl/asset.basis*100:null,cost:asset.qty>0?asset.basis/asset.qty:null,
-        source:quote ? [quote.source,quote.time,quote.cached?'缓存':''].filter(Boolean).join(' · ') : '手动录入',remark:''};
+        source:quote ? [quote.source,quote.time,quote.cached?'缓存':''].filter(Boolean).join(' · ') : asset.manualValue!=null?'按录入金额估值':'手动录入',remark:asset.manualValue!=null && quote ? ledgerT(asset.group==='gold_acc'?'已取得银行报价。补录克重后可按报价更新市值。':'已显示单位净值。补录份额后可用净值更新持仓市值。') : ''};
     });
     const fullEntries=[...live,cashEntry()];
     entries.splice(0,entries.length,...fullEntries);
@@ -3076,13 +3111,49 @@ function onlineRow(asset) {
       date:year+'-'+month+'-'+day,time:hour+':'+minute+':'+second,source:'腾讯财经股票行情'};
   }
 
-  async function fetchDefaultStockQuotes(codes) {
+  async function fetchPublishedFundNav(code) {
+    const url=new URL('https://qt.gtimg.cn/');
+    url.searchParams.set('q','jj'+code);
+    const response=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
+      redirect:'error',signal:AbortSignal.timeout(8000)});
+    if (!response.ok) throw Error();
+    const raw=new TextDecoder('gb18030').decode(await response.arrayBuffer());
+    const [,payload]=raw.match(/^\s*v_jj\d{6}="([^"]*)"/) || [];
+    const fields=payload?.split('~');
+    if (fields?.[0]!==code) throw Error();
+    const name=fields[1];
+    const price=Number(fields[5]);
+    const change=fields[7]?.trim()?Number(fields[7]):NaN;
+    const date=fields[8];
+    if (!dateOk(date) || date>today() || !Number.isFinite(price) || price<=0) throw Error();
+    return {name,price,date,previousClose:Number.isFinite(change) && change>-100?price/(1+change/100):null,
+      source:'腾讯财经基金单位净值'};
+  }
+
+  async function fetchCmbGoldQuote() {
+    const body=new URLSearchParams({params:JSON.stringify([{prdType:'H',prdCode:''}])});
+    const response=await fetch('https://mbmodule-openapi.paas.cmbchina.com/product/v1/func/market-center',
+      {method:'POST',body,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(8000)});
+    if (!response.ok) throw Error();
+    const {success,data}=await response.json();
+    const price=Number(data?.FQAMBPRCZ1?.zSelPrc);
+    const stamp=/^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}:\d{2}:\d{2})$/.exec(data?.NowTime ?? '');
+    if (success!==true || data?.QuotedPrice!==true || !stamp || !Number.isFinite(price) || price<=0) throw Error();
+    const [,year,month,day,time]=stamp;
+    const date=year+'-'+month+'-'+day;
+    return {price,date,time,previousClose:null,source:'招商银行积存金客户卖出价'};
+  }
+
+  async function fetchDefaultQuotes(codes) {
     const quotes=Object.create(null);
     const errors=[];
     for (let index=0;index<codes.length;index+=6) {
       await Promise.all(codes.slice(index,index+6).map(async code=>{
-        try { quotes[code]=eastmoneyQuote(await fetchEastmoneyStock(code)); }
+        try {
+          quotes[code]=code==='cmbGold' ? await fetchCmbGoldQuote() : /^\d{6}$/.test(code) ? await fetchPublishedFundNav(code) : eastmoneyQuote(await fetchEastmoneyStock(code));
+        }
         catch {
+          if (code==='cmbGold' || /^\d{6}$/.test(code)) { errors.push(code); return; }
           try { quotes[code]=await fetchTencentQuote(code); }
           catch { errors.push(code); }
         }
@@ -3098,7 +3169,7 @@ function onlineRow(asset) {
     const group=fields.group.value;
     const code=normalizeHoldingCode(group,fields.code.value);
     fields.name.readOnly=false;
-    if ((!book.endpoint && group!=='stocks') || group==='gold_acc' || !codePattern(group).test(code)) return;
+    if (group==='gold_acc' || !codePattern(group).test(code)) return;
     const feedback=byId('onlineHoldingStatus');
     feedback.textContent=ledgerT('正在核对证券代码…');
     try {
@@ -3110,7 +3181,7 @@ function onlineRow(asset) {
         if (!response.ok) throw Error();
         ({name}=await response.json());
       } else {
-        name=(await fetchEastmoneyStock(code)).f58;
+        name=isFund(group)?(await fetchPublishedFundNav(code)).name:(await fetchEastmoneyStock(code)).f58;
       }
       if (request!==lookupRequest || !holdingDialog.open) return;
       if (typeof name!=='string' || !name.trim() || name.length>80) throw Error();
@@ -3126,7 +3197,27 @@ function onlineRow(asset) {
     holdingForm.elements.name.readOnly=false;
   });
   holdingForm.elements.code.addEventListener('change',lookupHoldingName);
-  holdingForm.elements.group.addEventListener('change',lookupHoldingName);
+  function updateHoldingFields() {
+    const fields=holdingForm.elements;
+    const group=fields.group.value;
+    const gold=group==='gold_acc';
+    const canUseAmount=supportsAmount(group);
+    const amountOnly=canUseAmount && fields.valuationMode.value==='amount';
+    fields.valuationMode.disabled=fields.valuationMode.parentElement.hidden=!canUseAmount;
+    fields.code.disabled=fields.code.parentElement.hidden=gold;
+    fields.goldSource.disabled=fields.goldSource.parentElement.hidden=!gold;
+    fields.valuationMode.options[1].textContent=ledgerT(gold?'按克重和每克参考价':'按数量和单价');
+    byId('holdingQuantityLabel').textContent=ledgerT(gold?'持有克重（克）':'持有数量');
+    byId('holdingPriceLabel').textContent=ledgerT(gold?'每克参考价（元）':'参考价 / 单位净值');
+    fields.enteredPnl.disabled=fields.enteredPnl.parentElement.hidden=!amountOnly;
+    for (const field of [fields.qty,fields.price]) field.disabled=field.parentElement.hidden=amountOnly;
+    byId('amountValuationHint').hidden=!amountOnly;
+  }
+  holdingForm.elements.valuationMode.addEventListener('change',updateHoldingFields);
+  holdingForm.elements.group.addEventListener('change',()=>{
+    updateHoldingFields();
+    lookupHoldingName();
+  });
   let editing=null;
   function editHolding(asset=null) {
     if (topButton.disabled || byId('assetsTable').querySelector('.holding-editor')) {
@@ -3138,6 +3229,11 @@ function onlineRow(asset) {
     byId('onlineHoldingStatus').textContent='';
     byId('onlineHoldingTitle').textContent=editing?ledgerT('编辑持仓资料'):ledgerT('新增持仓');
     for (const field of holdingForm.elements) if (field.name && asset?.[field.name]!=null) field.value=asset[field.name];
+    const fields=holdingForm.elements;
+    fields.valuationMode.value=asset && asset.manualValue==null?'units':'amount';
+    fields.goldSource.value=asset && isCmbGold(asset)?'cmb':'';
+    if (asset?.manualValue!=null) fields.enteredPnl.value=round(asset.manualValue-asset.basis);
+    updateHoldingFields();
     byId('deleteOnlineHolding').hidden=!editing;
     holdingDialog.showModal();
     lookupHoldingName();
@@ -3166,14 +3262,27 @@ function onlineRow(asset) {
       if (next.code && !codePattern(next.group).test(next.code)) {
         throw Error(next.group==='stocks' ? ledgerT('股票代码需包含交易所前缀，如 sz002709。') : ledgerT('基金代码需为六位数字。'));
       }
-      if (![next.qty,next.price,next.basis,next.qty*next.price].every(Number.isFinite) || next.qty<0 || next.price<0) {
+      const amountOnly=supportsAmount(next.group) && fields.valuationMode.value==='amount';
+      if (next.group==='gold_acc') {
+        next.goldSource=fields.goldSource.value;
+        if (previous?.group==='gold_acc' && !amountOnly && !next.goldSource) next.code=previous.code;
+      }
+      if (amountOnly) {
+        const total=round(next.basis+fields.enteredPnl.valueAsNumber);
+        if (!Number.isFinite(total) || next.basis<0 || total<0) {
+          throw Error(ledgerT('请填写非负总成本及持有盈亏，两者之和不能小于零。'));
+        }
+        next.qty=null;
+        next.price=null;
+        next.manualValue=total;
+      } else if (![next.qty,next.price,next.basis,next.qty*next.price].every(Number.isFinite) || next.qty<0 || next.price<0) {
         throw Error(ledgerT('请核对持有数量、参考价和持仓总成本。'));
       }
       if (next.group==='stocks' && !Number.isInteger(next.qty)) {
         throw Error(ledgerT('股票持有数量需填写整数股。'));
       }
-      if (previous && next.group===previous.group && next.code===previous.code &&
-          next.price===(previous.quote?.price ?? previous.price)) next.quote=previous.quote;
+      if (previous && next.group===previous.group && quoteKey(next)===quoteKey(previous) &&
+          (amountOnly || (previous.manualValue==null && next.price===(previous.quote?.price ?? previous.price)))) next.quote=previous.quote;
       const holdings=previous?book.holdings.map(item=>item===previous?next:item):[...book.holdings,next];
       persist({...book,holdings});
       holdingDialog.close();
@@ -3205,13 +3314,15 @@ function onlineRow(asset) {
     if (button.disabled) return;
     if (byId('assetsTable').querySelector('.holding-editor')) { status.textContent=ledgerT('请先保存或取消当前行操作。'); return; }
     const usesDefault=!requestedEndpoint;
-    const candidates=book.holdings.filter(asset=>asset.qty>0 && asset.code && (!(stocksOnly || usesDefault) || asset.group==='stocks'));
-    const codes=[...new Set(candidates.map(asset=>asset.code))];
-    const skippedOtherAssets=usesDefault && !stocksOnly && book.holdings.some(asset=>asset.qty>0 && asset.group!=='stocks');
+    const eligible=asset=>(asset.qty>0 || asset.manualValue!=null) && quoteKey(asset) &&
+      (!stocksOnly || asset.group==='stocks') && (!usesDefault || asset.group!=='gold_acc' || isCmbGold(asset));
+    const candidates=book.holdings.filter(eligible);
+    const codes=[...new Set(candidates.map(quoteKey))];
+    const skippedGold=!stocksOnly && book.holdings.some(asset=>asset.group==='gold_acc' && !eligible(asset));
     if (!codes.length) {
       syncHoldings();
-      status.textContent=skippedOtherAssets
-        ? ledgerT('默认行情支持沪深股票。基金和积存金需配置行情服务，或手动填写参考价。')
+      status.textContent=skippedGold
+        ? ledgerT('默认行情支持沪深股票、基金和招商银行积存金。其他银行积存金可手动更新。')
         : ledgerT('请先录入带有效证券代码的持仓。');
       return;
     }
@@ -3221,26 +3332,32 @@ function onlineRow(asset) {
     status.textContent=stocksOnly?ledgerT('正在更新股票报价…'):ledgerT('正在读取行情…');
     try {
       let data;
-      if (usesDefault) {
-        data=await fetchDefaultStockQuotes(codes);
+      const customCodes=codes.filter(code=>code!=='cmbGold');
+      if (usesDefault || !customCodes.length) {
+        data=await fetchDefaultQuotes(codes);
       } else {
         const url=new URL(requestedEndpoint+'/market-quotes');
-        url.searchParams.set('codes',codes.join(','));
+        url.searchParams.set('codes',customCodes.join(','));
         const response=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
           signal:AbortSignal.timeout(30000)});
         if (!response.ok) throw Error();
         data=await response.json();
       }
       if (!data.quotes || !Array.isArray(data.errors)) throw Error();
+      if (!usesDefault && customCodes.length && codes.includes('cmbGold')) {
+        const bank=await fetchDefaultQuotes(['cmbGold']);
+        data={quotes:{...data.quotes,...bank.quotes},errors:[...data.errors,...bank.errors]};
+      }
       if(book.endpoint!==requestedEndpoint) return;
       let received=0;
       const holdings=book.holdings.map(asset=>{
-        if (!codes.includes(asset.code) || (stocksOnly && asset.group!=='stocks')) return asset;
-        const item=Object.hasOwn(data.quotes,asset.code)?data.quotes[asset.code]:null;
+        const code=quoteKey(asset);
+        if (!eligible(asset) || !codes.includes(code)) return asset;
+        const item=Object.hasOwn(data.quotes,code)?data.quotes[code]:null;
         if (!item || !dateOk(item.date) || !Number.isFinite(item.price) || item.price<=0 ||
             asset.quote?.date>item.date ||
             (asset.quote?.date===item.date && asset.quote.time && (!item.time || item.time<asset.quote.time))) return asset;
-        const cached=data.errors.includes(asset.code);
+        const cached=data.errors.includes(code);
         if (!cached) received++;
         return {...asset,quote:{...item,cached}};
       });
@@ -3248,10 +3365,10 @@ function onlineRow(asset) {
       syncHoldings(!stocksOnly && received>0);
       if (!stocksOnly) setRefreshAnimation('updated');
       status.textContent=received ? (stocksOnly?ledgerT('股票报价已刷新 ')+received+ledgerT(' 项。'):ledgerT('有效刷新 ')+received+ledgerT(' 项，已保存当天快照。'))
-        : usesDefault && data.errors.length===codes.length ? ledgerT('暂未取得股票行情，保留现有价格。')
+        : usesDefault && data.errors.length===codes.length ? ledgerT('暂未取得行情，保留现有价格。')
           : ledgerT('未收到新行情，保留已有报价。');
       if (received && data.errors.length) status.textContent+=' '+ledgerT('部分代码未更新，保留原报价或录入价格。');
-      if (skippedOtherAssets) status.textContent+=' '+ledgerT('未更新基金或积存金，可在设置中配置相应行情服务。');
+      if (skippedGold) status.textContent+=' '+ledgerT('未接入报价的积存金维持录入估值。');
     } catch {
       setRefreshAnimation('idle');
       status.textContent=ledgerT('行情刷新失败，已保留现有数据。请检查服务地址及跨域设置。');
@@ -3600,7 +3717,7 @@ function onlineRow(asset) {
     '将结果保存到 portfolio-result-任务编号.json。编码为 UTF-8，任务编号原样填写。可同时返回 analysis 和 changes，也可只返回其一。',
     '{"version":2,"requestId":"任务编号","analysis":"分析正文","changes":{"add":[{"name":"示例股票","group":"stocks","code":"sh600000","qty":100,"price":10,"basis":1000}],"update":[{"name":"现有持仓名称","price":10.5}],"cash":1000,"capital":5000}}',
     'changes 中只填写有依据的字段。不需要的字段省略。add 资产名须唯一，update 按现有完整名称匹配，允许变更 qty、price、basis。',
-    'group：stocks 股票，other_fund 普通基金，gold_etf 黄金联接基金，gold_acc 积存金。股票代码为 sh/sz 加六位数字，基金为六位数字，积存金为 Au99.99。',
+    'group：stocks 股票，other_fund 普通基金，gold_etf 黄金联接基金，gold_acc 积存金。股票代码为 sh/sz 加六位数字，基金为六位数字，银行积存金代码可留空。',
     'qty 分别用股、份或克，price 为人民币单价，basis 是整笔持仓总成本（元）。cash 为证券可用现金，capital 为证券累计投入。实际成交在账本里登记。',
     '数据不足时向用户确认。网页负责验证、预览与入账。'
   ].join('\n\n');
@@ -3774,7 +3891,8 @@ function onlineRow(asset) {
       if (snapshotFile) {
         const holdings=book.holdings.map(asset=>({
           name:asset.name,group:asset.group,code:asset.code,qty:asset.qty,basis:asset.basis,
-          price:asset.quote?.price ?? asset.price,date:asset.quote?.date ?? asset.date
+          price:asset.quote?.price ?? asset.price,date:asset.quote?.date ?? asset.date,
+          ...(asset.manualValue!=null?{manualValue:asset.manualValue}:{})
         }));
         await writeFile(connection.folder,snapshotFile,JSON.stringify({
           version:2,requestId:id,capturedAt:new Date().toISOString(),holdings,cash:book.cash,capital:book.capital
@@ -3891,7 +4009,7 @@ function onlineRow(asset) {
           if (target) throw Error(ledgerT('持仓已存在：')+item.name);
           const {name,group,qty,price,basis}=item;
           let code=typeof item.code==='string'?item.code.trim().toLowerCase():'';
-          if (group==='gold_acc') code='Au99.99';
+          if (group==='gold_acc' && code.toLowerCase()==='au99.99') code='Au99.99';
           next.holdings.push({name,group,code,qty,price,basis,date});
           changes.push(ledgerT('新增 ')+name+ledgerT(' · 数量 ')+qty+ledgerT(' · 参考价 ')+price+ledgerT(' · 总成本 ')+basis);
         } else {
