@@ -494,6 +494,7 @@ th[aria-sort]:not([aria-sort="none"]) .holding-sort span { opacity: 1; }
 @media screen {
   #assetsTable .position-controls { white-space: nowrap; }
   #assetsTable .position-controls button + button { margin-left: 6px; }
+  #manageMarketPositions[hidden], #saveMarketPositions[hidden], #cancelMarketPositions[hidden],
   #assetsTable .position-controls button[hidden], #positionActionsHeading[hidden] { display:none; }
 }
   .account-disclosure > summary { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; cursor:pointer; list-style:none; }
@@ -1327,6 +1328,7 @@ const ledgerMessages=Object.freeze({
   "可用现金不足，请先核对证券账户现金。": "Insufficient cash. Check the brokerage cash balance.",
   "成交与当天快照已保存。": "Trade and daily snapshot saved.",
   "正在核对证券代码…": "Checking security code…",
+  "已自动填入最新报价或公布净值。": "The latest quote or published NAV was filled in automatically.",
   "资产名称已按行情代码校正。": "Asset name verified against the quote symbol.",
   "暂时无法核对代码，可手动填写名称。": "Could not verify the quote symbol. You can enter the name manually.",
   "请等待行情刷新结束。": "Wait for the quote refresh to finish.",
@@ -1607,6 +1609,8 @@ if (ledgerEnglish) {
   <div class="controls">
     <button id="refreshMarket" class="btn" type="button" hidden>刷新行情</button>
     <button id="manageMarketPositions" class="btn" type="button" aria-controls="assetsTable" aria-expanded="false" hidden>操作</button>
+    <button id="saveMarketPositions" class="btn dark" type="button" hidden>保存</button>
+    <button id="cancelMarketPositions" class="btn" type="button" hidden>取消</button>
     <button id="openAddHolding" class="btn" type="button">新增持仓</button>
     <button id="saveOnlineSnapshot" class="btn" type="button">保存今日快照</button>
   </div>
@@ -1797,10 +1801,26 @@ function onlineRow(asset) {
  const selectedHistory = () => dailyHistory.get(dateInput.value) ?? (mode.value==='snapshot' && !dateInput.value ? [...dailyHistory.values()].sort((a,b)=>a.date.localeCompare(b.date))[0] : null);
  const useLive=()=>!dateInput.value && liveEntries!==null && mode.value==='live';
  const manage=document.getElementById('manageMarketPositions');
+ const savePositions=document.getElementById('saveMarketPositions');
+ const cancelPositions=document.getElementById('cancelMarketPositions');
+ function finishManaging() {
+   managing=false;
+   showMode();
+   if (!manage.hidden) manage.focus({preventScroll:true});
+ }
+ savePositions.onclick=()=>{
+   if (cancelEdit) {
+     const save=body.querySelector('.position-controls [data-save-position]:not([hidden])');
+     if (save) save.click();
+     else if (!endEdit()) return;
+     if (cancelEdit) return;
+   }
+   finishManaging();
+ };
+ cancelPositions.onclick=()=>{ if (endEdit()) finishManaging(); };
  let managing=false;
  manage.onclick=()=>{
-   if(managing && !endEdit()) return;
-   managing=!managing;
+   managing=true;
    showMode();
    if (managing) {
      const tableWrap=document.getElementById('assetsTable').closest('.table-wrap');
@@ -1901,7 +1921,8 @@ function onlineRow(asset) {
    });
    body.replaceChildren(...rows);
    applyHoldingColumns();
-   manage.hidden=!live;
+   manage.hidden=!live || managing;
+   savePositions.hidden=cancelPositions.hidden=!(live && managing);
    manage.setAttribute('aria-expanded',String(live && managing));
    document.getElementById('positionActionsHeading').hidden=!(live && managing);
    for (const cell of body.querySelectorAll('.position-controls')) cell.hidden=!managing;
@@ -1976,6 +1997,7 @@ function onlineRow(asset) {
        control.type='button';
        control.className='filter-btn';
        control.textContent=label;
+       if (label===ledgerT('保存') || label===ledgerT('保存成交')) control.dataset.savePosition='';
        control.onclick=run;
        return control;
      };
@@ -3163,39 +3185,67 @@ function onlineRow(asset) {
   }
 
   let lookupRequest=0;
+  let formQuote=null;
+  async function loadHoldingReference(group,code) {
+    if (isFund(group) && !book.endpoint) return fetchPublishedFundNav(code);
+    if (!book.endpoint) {
+      try {
+        const data=await fetchEastmoneyStock(code);
+        return {...eastmoneyQuote(data),name:data.f58};
+      } catch {
+        return fetchTencentQuote(code);
+      }
+    }
+    const request=async (path,key)=>{
+      const url=new URL(book.endpoint+path);
+      url.searchParams.set(key,code);
+      const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(12000)});
+      if (!response.ok) throw Error();
+      return response.json();
+    };
+    const [identity,market]=await Promise.allSettled([request('/asset-name','code'),request('/market-quotes','codes')]);
+    return {...(market.value?.errors?.includes(code)?null:market.value?.quotes?.[code]),name:identity.value?.name};
+  }
   async function lookupHoldingName() {
     const request=++lookupRequest;
     const fields=holdingForm.elements;
     const group=fields.group.value;
     const code=normalizeHoldingCode(group,fields.code.value);
+    const bank=group==='gold_acc' && fields.goldSource.value==='cmb';
     fields.name.readOnly=false;
-    if (group==='gold_acc' || !codePattern(group).test(code)) return;
+    if (!bank && (group==='gold_acc' || !codePattern(group).test(code))) return;
     const feedback=byId('onlineHoldingStatus');
+    const startingPrice=fields.price.value;
     feedback.textContent=ledgerT('正在核对证券代码…');
     try {
-      let name;
-      if (book.endpoint) {
-        const url=new URL(book.endpoint+'/asset-name');
-        url.searchParams.set('code',code);
-        const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(12000)});
-        if (!response.ok) throw Error();
-        ({name}=await response.json());
-      } else {
-        name=isFund(group)?(await fetchPublishedFundNav(code)).name:(await fetchEastmoneyStock(code)).f58;
-      }
+      const quote=bank?await fetchCmbGoldQuote():await loadHoldingReference(group,code);
       if (request!==lookupRequest || !holdingDialog.open) return;
-      if (typeof name!=='string' || !name.trim() || name.length>80) throw Error();
-      fields.name.value=name.trim();
-      fields.name.readOnly=true;
-      feedback.textContent=ledgerT('资产名称已按行情代码校正。');
+      const name=quote.name?.trim();
+      if (name && name.length<=80) {
+        fields.name.value=name;
+        fields.name.readOnly=true;
+      }
+      if (dateOk(quote.date) && Number.isFinite(quote.price) && quote.price>0 &&
+          fields.price.value===startingPrice && (!startingPrice || fields.price.disabled)) {
+        fields.price.value=quote.price;
+        formQuote={group,code,quote};
+        feedback.textContent=ledgerT('已自动填入最新报价或公布净值。');
+      } else if (fields.name.readOnly) {
+        feedback.textContent=ledgerT('资产名称已按行情代码校正。');
+      } else {
+        feedback.textContent='';
+      }
     } catch {
       if (request===lookupRequest && holdingDialog.open) feedback.textContent=ledgerT('暂时无法核对代码，可手动填写名称。');
     }
   }
-  holdingForm.elements.code.addEventListener('input',()=>{
+  function clearHoldingReference() {
     lookupRequest++;
+    if (formQuote && holdingForm.elements.price.valueAsNumber===formQuote.quote.price) holdingForm.elements.price.value='';
+    formQuote=null;
     holdingForm.elements.name.readOnly=false;
-  });
+  }
+  holdingForm.elements.code.addEventListener('input',clearHoldingReference);
   holdingForm.elements.code.addEventListener('change',lookupHoldingName);
   function updateHoldingFields() {
     const fields=holdingForm.elements;
@@ -3214,7 +3264,12 @@ function onlineRow(asset) {
     byId('amountValuationHint').hidden=!amountOnly;
   }
   holdingForm.elements.valuationMode.addEventListener('change',updateHoldingFields);
+  holdingForm.elements.goldSource.addEventListener('change',()=>{
+    clearHoldingReference();
+    lookupHoldingName();
+  });
   holdingForm.elements.group.addEventListener('change',()=>{
+    clearHoldingReference();
     updateHoldingFields();
     lookupHoldingName();
   });
@@ -3225,6 +3280,7 @@ function onlineRow(asset) {
       return;
     }
     editing=asset?.name ?? null;
+    formQuote=null;
     holdingForm.reset();
     byId('onlineHoldingStatus').textContent='';
     byId('onlineHoldingTitle').textContent=editing?ledgerT('编辑持仓资料'):ledgerT('新增持仓');
@@ -3283,6 +3339,9 @@ function onlineRow(asset) {
       }
       if (previous && next.group===previous.group && quoteKey(next)===quoteKey(previous) &&
           (amountOnly || (previous.manualValue==null && next.price===(previous.quote?.price ?? previous.price)))) next.quote=previous.quote;
+      if (formQuote?.group===next.group && formQuote.code===normalizeHoldingCode(next.group,next.code) &&
+          (next.group!=='gold_acc' || next.goldSource==='cmb') &&
+          (amountOnly || next.price===formQuote.quote.price)) next.quote=formQuote.quote;
       const holdings=previous?book.holdings.map(item=>item===previous?next:item):[...book.holdings,next];
       persist({...book,holdings});
       holdingDialog.close();
